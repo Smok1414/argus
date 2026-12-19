@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Argus · README images</title>
+<!--
+  README banner and feature cards. Serve the repository root over HTTP and open /packaging/branding/readme.html?v=banner
+  (banner 1600x560 | cards 1600x380). Rendered to docs/img/ with headless Chrome:
+  chrome --headless=new --hide-scrollbars --window-size=1600,560 --screenshot=docs/img/banner.png <url>
+-->
+<style>
+  :root { --ink:#0b0b0b; --paper:#f7f5f0; --teal:#0f9f8c; --live:#34d3bd; --red:#e5484d; --mute:#a1a1aa; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+  body { color: #fafaf8; font: 16px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(70% 120% at 88% -10%, #0f9f8c66, transparent 60%), radial-gradient(60% 90% at 0% 110%, #34d3bd22, transparent 60%); }
+
+  .banner { position: relative; width: 1600px; height: 560px; padding: 70px 90px 70px 110px; display: grid; grid-template-columns: 1fr 600px; gap: 40px; align-items: center; overflow: hidden; }
+  .banner > * { position: relative; }
+  .banner > .glow { position: absolute; }
+  .brand { display: flex; align-items: center; gap: 16px; font-weight: 650; font-size: 30px; }
+  .brand img { width: 52px; height: 52px; }
+  h1 { margin-top: 34px; font: 500 74px/1.06 Georgia, "Times New Roman", serif; letter-spacing: -.015em; }
+  h1 em { font-style: italic; color: var(--live); }
+  .lede { margin-top: 26px; max-width: 640px; color: var(--mute); font-size: 25px; }
+  .pill { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 10px 0 28px; border-radius: 999px; background: #111110; border: 1px solid #ffffff1a; box-shadow: 0 34px 70px -24px #000, 0 0 0 1px #000; font-size: 23px; }
+  .pill .ring { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 4px solid #34d3bd33; border-top-color: var(--live); }
+  .pill b { font-weight: 600; }
+  .pill .txt { color: var(--mute); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill .stop { flex: none; display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 28px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 600; }
+  .pill .stop i { width: 14px; height: 14px; border-radius: 3px; background: #fff; }
+  .card { margin-top: 22px; padding: 26px 30px 28px; border-radius: 34px; background: #111110; border: 1px solid #ffffff1a; box-shadow: 0 34px 70px -24px #000; font-size: 22px; }
+  .card .who { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .card .who i { width: 30px; height: 30px; border-radius: 50%; background: #f5c77a; color: #111; display: grid; place-items: center; font: 700 19px/1 system-ui; font-style: normal; }
+  .card .q { margin: 14px 0 22px; color: #f5c77a; }
+  .card .row { display: flex; gap: 12px; }
+  .card .row span { padding: 13px 28px; border-radius: 999px; background: #2a2a2a; font-weight: 600; }
+  .card .row span:first-child { background: #fafaf8; color: #111; }
+  .card .row span:last-child { margin-left: auto; background: var(--red); color: #fff; }
+
+  .cards { position: relative; width: 1600px; height: 380px; padding: 20px 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; background: transparent; }
+  .cards .c { position: relative; padding: 40px 44px; border-radius: 28px; background: #111110; border: 1px solid #ffffff14; overflow: hidden; }
+  .cards .c::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 100% at 100% 0%, #0f9f8c33, transparent 60%); }
+  .cards .c > * { position: relative; }
+  .cards .big { font: 500 82px/1 Georgia, serif; letter-spacing: -.02em; color: var(--live); }
+  .cards h3 { margin-top: 18px; font-size: 28px; font-weight: 650; }
+  .cards p { margin-top: 10px; color: var(--mute); font-size: 21px; line-height: 1.38; }
+  .cards .big.red { color: #ff7a7f; }
+  .cards .big.paper { color: var(--paper); font-size: 68px; white-space: nowrap; padding-top: 7px; }
+</style>
+<body>
+<div id="root"></div>
+<script>
+const v = new URLSearchParams(location.search).get('v') || 'banner';
+const icon = '/extension/icons/128.png';
+if (v === 'banner') {
+  document.getElementById('root').innerHTML = `<section class="banner"><div class="glow"></div>
+    <div><div class="brand"><img src="${icon}" alt="">Argus</div>
+      <h1>Eyes and hands for<br>your AI agent.<br><em>On Windows.</em></h1>
+      <p class="lede">A computer-use MCP server that reads any window as text and tells the agent what every action changed.</p></div>
+    <div>
+      <div class="pill"><i class="ring"></i><b>research</b><span class="txt">Clicking “Save”</span><span class="stop"><i></i>Stop</span></div>
+      <div class="card"><div class="who"><i>!</i>research</div>
+        <div class="q">run shell command: Remove-Item -Recurse …</div>
+        <div class="row"><span>Allow</span><span>Deny</span><span>Stop</span></div></div>
+    </div></section>`;
+} else {
+  document.getElementById('root').innerHTML = `<section class="cards">
+    <div class="c"><div class="big">6–36×</div><h3>fewer tokens</h3><p>The UI is read as a compact text tree and every action returns what changed, not a screenshot.</p></div>
+    <div class="c"><div class="big red">1 click</div><h3>to stop everything</h3><p>A black island always shows what the agent does. Stop works from anyone; Allow needs your physical click.</p></div>
+    <div class="c"><div class="big paper">Your Chrome</div><h3>signed-in, in sight</h3><p>A side panel logs every step of every agent in your real browser, with the result of each.</p></div>
+  </section>`;
+}
+</script>

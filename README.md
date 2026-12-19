@@ -1,8 +1,4 @@
-<p align="center"><img src="extension/icons/128.png" width="72" alt=""></p>
-<h1 align="center">Argus</h1>
-<p align="center"><b>Give your AI agent eyes and hands on Windows.</b><br>
-A computer-use MCP server that reads any window as text and tells the agent what every action changed.<br>
-No screenshot before and after every click.</p>
+<p align="center"><img src="docs/img/banner.png" alt="Argus: eyes and hands for your AI agent, on Windows" width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/Smok1414/argus/releases/latest"><img alt="Download" src="https://img.shields.io/badge/Download-Argus%201.0-2dd4bf?style=for-the-badge&labelColor=111110"></a>
@@ -14,15 +10,13 @@ No screenshot before and after every click.</p>
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0f9f8c?labelColor=111110"></a>
 </p>
 
-<p align="center"><img src="docs/img/hero.png" alt="Argus: an agent clicks through a preferences form while a status island shows what it does and a side panel logs every step" width="860"></p>
+<p align="center"><img src="docs/img/cards.png" alt="6 to 36 times fewer tokens, one click to stop everything, your own Chrome" width="100%"></p>
 
-<table>
-<tr>
-<td width="33%" valign="top"><b>6–36× fewer tokens</b><br>The UI is read as a compact text tree with refs, and every action returns a delta. Measured against a screenshot loop on the same tasks (<a href="docs/benchmarks/METHODOLOGY.md">method</a>).</td>
-<td width="33%" valign="top"><b>You stay in control</b><br>A status island always shows what the agent does, Stop works from anyone, approvals need a physical click, and risky commands ask first.</td>
-<td width="33%" valign="top"><b>Your real browser</b><br>A side-panel extension lets the agent work in your Chrome or Edge with your signed-in sites, and shows a live timeline of every step.</td>
-</tr>
-</table>
+<p align="center">
+<img src="docs/img/panel-working.png" alt="The side panel while an agent works" width="49%">
+<img src="docs/img/panel-approval.png" alt="A step waiting for approval" width="49%">
+</p>
+<p align="center"><sub>Token figures: <a href="docs/benchmarks/METHODOLOGY.md">how they are measured</a>.</sub></p>
 
 Argus gives an LLM agent eyes and hands on a Windows desktop: windows, mouse, keyboard, apps, browser,
 terminal, files. It is built around one idea:
@@ -31,9 +25,6 @@ terminal, files. It is built around one idea:
 
 Every action tool waits for the UI to settle and returns a *delta*: new windows (with their controls),
 focus moves, changed values, elements that appeared or vanished — or an explicit `NOTHING CHANGED`.
-
-Status of 1.0.0: the build and the non-desktop protocol tests pass (see [Tests](#tests)); the real-desktop
-suite has not been run on this build yet.
 
 ```
 > click {"target": "checkbox:Subscribe to updates"}
@@ -56,6 +47,8 @@ add that entry manually to your opencode configuration. Then start a new session
 (`/mcp` in Claude Code). Run the installer again to update; `install.ps1 -Uninstall` removes the
 installed files and its Claude Code registration. Remove the opencode entry manually if you added it.
 
+<details><summary><b>opencode</b></summary>
+
 For opencode, merge this local MCP entry into your configuration, using your installed executable path:
 
 ```json
@@ -70,8 +63,12 @@ For opencode, merge this local MCP entry into your configuration, using your ins
 }
 ```
 
+</details>
+
 > **"Windows protected your PC"?** The exe is not code-signed, so SmartScreen may warn about it the first time.
 > Click *More info → Run anyway*, or right-click the zip → *Properties → Unblock* before unpacking.
+
+<details><summary><b>Other clients</b> — Claude Desktop, Cursor, VS Code, by hand</summary>
 
 **Other clients** (Claude Desktop, Cursor, …) — the installer prints the entry; it is the usual stdio one:
 
@@ -86,6 +83,8 @@ asks you to confirm. Registering by hand with Claude Code is one line:
 ```powershell
 claude mcp add argus --scope user -- "$env:LOCALAPPDATA\Programs\Argus\argus.exe"
 ```
+
+</details>
 
 **MCP Bundle.** `release.ps1` also builds `argus-<version>-win-x64.mcpb` (an MCPB 0.3 bundle: the manifest,
 `argus.exe`, an icon); clients that support MCP Bundles install the server from that one file. The npm launcher,
