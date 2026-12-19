@@ -1,0 +1,38 @@
+{
+  "name": "argus-windows-mcp",
+  "version": "1.0.0",
+  "description": "Starts Argus, a computer-use MCP server for Windows: downloads the release argus.exe once, checks its pinned SHA-256, runs it.",
+  "type": "module",
+  "bin": {
+    "argus-windows-mcp": "bin/argus.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "computer-use",
+    "windows",
+    "ui-automation"
+  ],
+  "homepage": "https://github.com/@OWNER@/@REPO@",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/@OWNER@/@REPO@.git"
+  },
+  "mcpName": "io.github.@OWNER@/argus",
+  "argus": {
+    "url": "https://github.com/@OWNER@/@REPO@/releases/download/v@VERSION@/argus-@VERSION@-win-x64.exe",
+    "sha256": "@SHA256_EXE@"
+  }
+}

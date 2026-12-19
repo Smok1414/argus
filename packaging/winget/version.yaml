@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.12.0.schema.json
+# Draft winget manifest (version file). Filled in by packaging/stamp.mjs; schema 1.12.0:
+# https://learn.microsoft.com/en-us/windows/package-manager/package/manifest
+PackageIdentifier: @PUBLISHER_ID@.Argus
+PackageVersion: @VERSION@
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.12.0

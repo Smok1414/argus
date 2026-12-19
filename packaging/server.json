@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.@OWNER@/argus",
+  "description": "Computer use for Windows: UI text trees, action deltas, an emergency stop, approvals.",
+  "repository": {
+    "url": "https://github.com/@OWNER@/@REPO@",
+    "source": "github"
+  },
+  "version": "@VERSION@",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/@OWNER@/@REPO@/releases/download/v@VERSION@/argus-@VERSION@-win-x64.mcpb",
+      "fileSha256": "@SHA256_MCPB@",
+      "transport": { "type": "stdio" }
+    },
+    {
+      "registryType": "npm",
+      "identifier": "argus-windows-mcp",
+      "version": "@VERSION@",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

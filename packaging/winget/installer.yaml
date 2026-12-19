@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+# Draft winget manifest (installer). The release zip holds argus.exe at its root; winget installs it as a portable
+# command "argus". Filled in by packaging/stamp.mjs from release/SHA256SUMS.
+PackageIdentifier: @PUBLISHER_ID@.Argus
+PackageVersion: @VERSION@
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: argus.exe
+    PortableCommandAlias: argus
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/@OWNER@/@REPO@/releases/download/v@VERSION@/argus-@VERSION@-win-x64.zip
+    InstallerSha256: @SHA256_ZIP_UPPER@
+ManifestType: installer
+ManifestVersion: 1.12.0

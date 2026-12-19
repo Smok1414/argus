@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+release/
+tests/out/
+*.user
+.vs/
+# Local agent and code-index state of whoever works on this checkout; not part of the product.
+src/Argus/.claude/
+src/Argus/.opencode/
+src/Argus/.sense/
+src/Argus/.mcp.json
+src/Argus/CLAUDE.md

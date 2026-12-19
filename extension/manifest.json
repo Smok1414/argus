@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Argus — computer use in this browser",
+  "short_name": "Argus",
+  "version": "1.0.0",
+  "description": "Lets the Argus app on this PC operate browser tabs for your AI agent. The debugging bar shows while it acts; switch off any time.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA49oWv6rArEr+dMCrCoyWQeEEf47b7s34AGwoAMvQ8f2a0SrMjz2KtrSPV3gSuiEhIGPyxMPb5qxLIKEkbk8P4GY3VGJ0r02e0o10m2Z4pwYntMbL44+MBGI8DcMsS0e5Jx0Xn5B6bwihf0Z9Wq1kCiASIlbjDHDp+vK5dGoj8Ke+nSfKxJ/Bih1/dBfUE90+cwWmYwiTGSHj487BN4MnqFnzVMCfZcEkFNEZS76ReVwynJBA2eme+7iLyiMnQoiBZwprIIhgag4SRzOuApdCdV6ZsCMmCvrlx8r3tSfnj6M2dAeV5RmVZgtb6KiOFXP5fcxCwCLW1vVB1gFFxvwhSwIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "debugger",
+    "nativeMessaging",
+    "tabs",
+    "tabGroups",
+    "sidePanel",
+    "downloads",
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Argus",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

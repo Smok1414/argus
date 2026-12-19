@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Argus side panel preview</title>
+<!--
+  Development preview of extension/sidepanel.html with a stubbed chrome.* API and fixed sample data.
+  Serve the repository root over HTTP (python -m http.server) and open /tests/panel-preview/#working
+  (scenarios: working, attention, stopped, empty, none, setup, off). Never shipped with the extension.
+-->
+<script>
+(async () => {
+  const scenario = location.hash.slice(1) || 'working';
+  const base = '/extension/';
+  const bust = Date.now();
+  let html = await (await fetch(base + 'sidepanel.html', { cache: 'no-store' })).text();
+  html = html
+    .replace('href="sidepanel.css"', `href="${base}sidepanel.css?${bust}"`)
+    .replace(/src="icons\//g, `src="${base}icons/`)
+    .replace('<script src="sidepanel.js"><\/script>',
+      `<script>window.__scenario = ${JSON.stringify(scenario)};<\/script>` +
+      `<script src="/tests/panel-preview/mock.js?${bust}"><\/script>` +
+      `<script src="${base}sidepanel.js?${bust}"><\/script>`);
+  document.open();
+  document.write(html);
+  document.close();
+  window.addEventListener('hashchange', () => location.reload());
+})();
+</script>

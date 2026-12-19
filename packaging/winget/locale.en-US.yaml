@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Draft winget manifest (default locale). Filled in by packaging/stamp.mjs.
+PackageIdentifier: @PUBLISHER_ID@.Argus
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: @PUBLISHER@
+PackageName: Argus
+PackageUrl: https://github.com/@OWNER@/@REPO@
+License: @LICENSE@
+ShortDescription: Computer-use MCP server for Windows with an emergency stop and human approvals.
+Description: >-
+  Argus lets an AI agent see and operate Windows apps and web pages through the Model Context Protocol. It reads
+  windows as UI Automation text trees, reports what each action changed, and keeps the person in control with a kill
+  switch, approvals for risky actions and a local audit log.
+Tags:
+  - mcp
+  - computer-use
+  - ui-automation
+  - automation
+ReleaseNotesUrl: https://github.com/@OWNER@/@REPO@/releases/tag/v@VERSION@
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

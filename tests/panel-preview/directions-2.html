@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Argus — гибриды B × C</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #2a2a2e; font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; color: #eee; padding: 28px; }
+  h1 { font-size: 15px; font-weight: 600; color: #bbb; margin-bottom: 20px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 380px; }
+  .col > h2 { font-size: 20px; font-weight: 650; color: #fff; }
+  .col > p { font-size: 12.5px; color: #a0a0a8; margin: 4px 0 14px; line-height: 1.45; min-height: 54px; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #888; margin: 18px 0 8px; }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .serif { font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .desk { position: relative; height: 190px; border-radius: 10px; overflow: hidden; background: #e9edf2; margin-bottom: 10px; }
+  .desk .win { position: absolute; inset: 18px 18px 0 18px; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 1px 3px rgba(0,0,0,.15); padding: 58px 20px 18px; color: #333; font-size: 12px; }
+  .desk .win .f { height: 26px; border: 1px solid #d7dbe0; border-radius: 5px; margin: 6px 0 10px; width: 220px; padding: 5px 8px; color: #555; }
+  .desk .win .btnx { display: inline-block; padding: 6px 14px; border-radius: 5px; background: #2563eb; color: #fff; font-weight: 600; }
+  .desk .cur { position: absolute; left: 100px; top: 146px; }
+  .desk .ret { position: absolute; left: 31px; top: 125px; width: 100px; height: 42px; border-radius: 10px; }
+
+  /* ============ D — warm paper + black island ============ */
+  .D { --bg:#f7f5f0; --card:#fff; --ln:#e8e3da; --tx:#1c1b19; --mu:#6e6a62; --fa:#a39e94; --ag:#0f9f8c; --hot:#d9603b; }
+  .D.panel { height: 660px; background: var(--bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; color: var(--tx); }
+  .D .hero { margin: 10px; background: #111; color: #fafafa; border-radius: 16px; padding: 16px; position: relative; overflow: hidden; }
+  .D .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 80% at 100% 0%, rgba(217,96,59,.35), transparent 60%), radial-gradient(70% 70% at 0% 100%, rgba(15,159,140,.25), transparent 60%); }
+  .D .hero > * { position: relative; }
+  .D .k { font-size: 11.5px; color: #b9b4aa; display: flex; align-items: center; gap: 7px; }
+  .D .k i { width: 7px; height: 7px; border-radius: 50%; background: #34d3bd; box-shadow: 0 0 0 3px rgba(52,211,189,.2); }
+  .D .k span { margin-left: auto; }
+  .D .hero h3 { font-size: 21px; line-height: 1.18; margin: 10px 0 4px; letter-spacing: -.01em; }
+  .D .hero p { color: #b9b4aa; font-size: 12.5px; }
+  .D .nums { display: flex; gap: 20px; margin: 14px 0; }
+  .D .nums b { display: block; font-size: 20px; font-weight: 600; }
+  .D .nums span { font-size: 11px; color: #8d887f; }
+  .D .stop { width: 100%; height: 38px; border-radius: 999px; border: 0; background: #fafafa; color: #111; font: inherit; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .D .stop i { width: 10px; height: 10px; border-radius: 2px; background: #e5484d; }
+  .D .stop kbd { font: 11px "Segoe UI"; color: #8d887f; }
+  .D .ask { margin: 0 10px 10px; background: #fff7e8; border: 1px solid #f0ddb3; border-radius: 14px; padding: 12px 14px; color: #5c4513; }
+  .D .ask b { display: block; margin-bottom: 2px; }
+  .D .ask .bt { display: flex; gap: 8px; margin-top: 10px; }
+  .D .ask button { height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid #e3cf9f; background: #fff; font: inherit; font-weight: 600; color: #5c4513; }
+  .D .ask button.p { background: #1c1b19; border-color: #1c1b19; color: #fff; }
+  .D .feed { list-style: none; margin: 0 10px; background: var(--card); border: 1px solid var(--ln); border-radius: 14px; padding: 4px; flex: 1; overflow: hidden; }
+  .D .feed li { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; }
+  .D .feed li + li { border-top: 1px solid #f1ede6; border-radius: 0; }
+  .D .feed .ic { width: 28px; height: 28px; border-radius: 9px; background: #f3f0ea; display: grid; place-items: center; color: var(--mu); }
+  .D .feed .now .ic { background: rgba(15,159,140,.12); color: var(--ag); }
+  .D .feed .er .ic { background: #fdecea; color: #d64545; }
+  .D .feed .tx { flex: 1; min-width: 0; }
+  .D .feed .tx small { display: block; color: var(--fa); font-size: 11.5px; }
+  .D .feed .now .tx { font-weight: 600; }
+  .D .feed .tm { color: var(--fa); font-size: 11.5px; }
+  .D .foot { display: flex; justify-content: space-between; padding: 10px 16px 12px; color: var(--fa); font-size: 12px; }
+
+  /* ============ E — warm charcoal ============ */
+  .E { --bg:#151412; --s1:#1d1b18; --s2:#26231f; --ln:rgba(255,240,220,.08); --tx:#f3efe8; --mu:#aaa294; --fa:#6e675c; --ag:#3fd5bf; --hot:#e07a52; }
+  .E.panel { height: 660px; background: var(--bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; color: var(--tx); border: 1px solid #000; }
+  .E .top { display: flex; align-items: center; padding: 16px 16px 0; }
+  .E .top b { font-size: 18px; }
+  .E .top .st { margin-left: auto; font-size: 12px; color: var(--mu); display: flex; align-items: center; gap: 6px; }
+  .E .top .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--ag); box-shadow: 0 0 0 3px rgba(63,213,191,.18); }
+  .E .task { padding: 14px 16px 16px; border-bottom: 1px solid var(--ln); }
+  .E .task h3 { font-size: 23px; line-height: 1.15; letter-spacing: -.01em; }
+  .E .task p { color: var(--mu); margin-top: 6px; font-size: 12.5px; }
+  .E .prog { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .E .ring { width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--ag) 0 62%, var(--s2) 62% 100%); display: grid; place-items: center; flex: none; }
+  .E .ring b { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .E .prog .mt { flex: 1; font-size: 12px; color: var(--mu); line-height: 1.5; }
+  .E .prog .mt b { color: var(--tx); font-weight: 600; }
+  .E .stop { height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--hot); color: #1a0d07; font: inherit; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  .E .stop i { width: 9px; height: 9px; background: #1a0d07; border-radius: 2px; }
+  .E .ask { margin: 12px 12px 0; border-radius: 14px; background: linear-gradient(180deg, rgba(240,190,110,.14), rgba(240,190,110,.06)); border: 1px solid rgba(240,190,110,.28); padding: 12px 14px; color: #f3d9a8; }
+  .E .ask b { display: block; color: #fff1d6; margin-bottom: 2px; }
+  .E .ask .bt { display: flex; gap: 8px; margin-top: 10px; }
+  .E .ask button { height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(240,190,110,.3); background: transparent; color: #f3d9a8; font: inherit; font-weight: 600; }
+  .E .ask button.p { background: #f3d9a8; color: #241a08; border: 0; }
+  .E .list { list-style: none; padding: 12px 16px; flex: 1; }
+  .E .list li { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; color: var(--mu); }
+  .E .list .ok svg { color: var(--ag); }
+  .E .list .now { color: var(--tx); }
+  .E .list .now .sp { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--s2); border-top-color: var(--ag); flex: none; }
+  .E .list .todo .c { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #3a362f; flex: none; }
+  .E .list small { display: block; color: var(--fa); font-size: 11.5px; margin-top: 1px; }
+  .E .list .tm { margin-left: auto; color: var(--fa); font-size: 11.5px; }
+  .E .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--ln); padding: 10px 16px; color: var(--fa); font-size: 12px; }
+
+  /* ============ islands ============ */
+  .isl { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); color: #fafafa; font-size: 12.5px; box-shadow: 0 12px 30px rgba(0,0,0,.35); white-space: nowrap; }
+  .isl .r1 { display: flex; align-items: center; gap: 9px; }
+  .isl .r1 .m { color: #a1a1aa; margin-left: auto; font-size: 11.5px; }
+  .isl button { height: 26px; padding: 0 12px; border-radius: 999px; border: 0; font: inherit; font-size: 12px; font-weight: 600; }
+  .ring-s { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .ring-s::after { content: ""; width: 12px; height: 12px; border-radius: 50%; }
+
+  /* D islands: black, compact pill → expanded */
+  .D-isl { background: #0b0b0b; border-radius: 999px; padding: 7px 7px 7px 12px; }
+  .D-isl .ring-s { background: conic-gradient(#34d3bd 0 62%, #2a2a2a 62% 100%); }
+  .D-isl .ring-s::after { background: #0b0b0b; }
+  .D-isl .r1 .m { margin-left: 4px; }
+  .D-isl button.s { background: #e5484d; color: #fff; margin-left: 6px; }
+  .D-isl.big { border-radius: 22px; padding: 12px 12px 12px 14px; width: 310px; white-space: normal; }
+  .D-isl.big .sub { color: #c9c4ba; margin: 6px 0 10px 27px; }
+  .D-isl.big .bt { display: flex; gap: 6px; margin-left: 27px; }
+  .D-isl.big button { background: #262626; color: #fafafa; }
+  .D-isl.big button.p { background: #fafafa; color: #0b0b0b; }
+  .D-isl.big button.s { background: #e5484d; margin-left: auto; }
+  .D-isl.halt { background: #0b0b0b; box-shadow: 0 0 0 2px #e5484d, 0 12px 30px rgba(0,0,0,.35); }
+  .D-isl.halt .dot { width: 10px; height: 10px; border-radius: 3px; background: #e5484d; }
+  .D-isl.halt button { background: #fafafa; color: #0b0b0b; margin-left: 8px; }
+  .D-ret { border: 2px solid #34d3bd; box-shadow: 0 0 0 4px rgba(52,211,189,.18); }
+
+  /* E islands: warm charcoal, serif task */
+  .E-isl { background: #1d1b18; border: 1px solid rgba(255,240,220,.1); border-radius: 999px; padding: 6px 6px 6px 8px; }
+  .E-isl .av { width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(#3fd5bf 0 62%, #3a362f 62% 100%); display: grid; place-items: center; }
+  .E-isl .av::after { content: "C"; width: 18px; height: 18px; border-radius: 50%; background: #1d1b18; font-size: 10px; font-weight: 700; display: grid; place-items: center; color: #3fd5bf; }
+  .E-isl .t { font-family: Georgia, serif; font-size: 13.5px; }
+  .E-isl .m { color: #aaa294 !important; }
+  .E-isl button.s { background: #e07a52; color: #1a0d07; margin-left: 6px; }
+  .E-isl.big { border-radius: 20px; padding: 12px; width: 320px; white-space: normal; }
+  .E-isl.big .q { margin: 8px 0 10px 33px; color: #f3d9a8; }
+  .E-isl.big .q small { display: block; color: #aaa294; font-size: 11.5px; }
+  .E-isl.big .bt { display: flex; gap: 6px; margin-left: 33px; }
+  .E-isl.big button { background: #2b2824; color: #f3efe8; }
+  .E-isl.big button.p { background: #f3d9a8; color: #241a08; }
+  .E-isl.big button.s { margin-left: auto; }
+  .E-isl.halt { border-color: rgba(224,122,82,.6); }
+  .E-isl.halt .dot { width: 10px; height: 10px; border-radius: 3px; background: #e07a52; margin: 0 4px; }
+  .E-isl.halt button { background: #f3efe8; color: #1d1b18; margin-left: 8px; }
+  .E-ret { border: 2px solid #3fd5bf; background: rgba(63,213,191,.08); }
+  .E-tag { position: absolute; left: 116px; top: 162px; background: #1d1b18; color: #f3efe8; font-size: 11px; padding: 3px 8px; border-radius: 6px 999px 999px 999px; border: 1px solid rgba(255,240,220,.15); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="click" viewBox="0 0 24 24"><path d="M6 3.5l12 5.6-5.2 1.7L11 16.2z"/></symbol>
+  <symbol id="type" viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9.5 19h5"/></symbol>
+  <symbol id="win" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 14h8"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9.5M18.5 7H20M4 17h1.5M10.5 17H20"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+</svg>
+
+<h1>Гибриды B × C. Оверлей у обоих — «остров» из C, в трёх состояниях: работает · просит разрешение · остановлен.</h1>
+
+<div class="row">
+
+  <!-- D -->
+  <div class="col">
+    <h2>D · Бумага и чёрный остров</h2>
+    <p>Тёплый светлый фон и карточки из B, но сверху — чёрный «остров» из C с крупными цифрами и кнопкой стопа. Лента действий с иконками — из C, в светлой карточке. Заголовок задачи — с засечками.</p>
+    <div class="D panel">
+      <div class="hero">
+        <div class="k"><i></i>claude-code<span class="num">2:14</span></div>
+        <h3 class="serif">Заполнить заявку в CRM и отправить менеджеру</h3>
+        <p>Сейчас: нажимает «Отправить»</p>
+        <div class="nums num"><div><b>5/8</b><span>шагов</span></div><div><b>0</b><span>ошибок</span></div><div><b>2</b><span>вкладки</span></div></div>
+        <button class="stop"><i></i>Остановить <kbd>Ctrl Alt Shift K</kbd></button>
+      </div>
+      <div class="ask"><b>Нужно ваше разрешение</b>Отправить письмо на ivan@petrov.ru?<div class="bt"><button class="p">Разрешить</button><button>Отклонить</button></div></div>
+      <ul class="feed">
+        <li class="now"><span class="ic"><svg class="i"><use href="#click"/></svg></span><span class="tx">Нажимает «Отправить»<small>crm.example.com</small></span><span class="tm">сейчас</span></li>
+        <li><span class="ic"><svg class="i"><use href="#type"/></svg></span><span class="tx">Ввёл «+7 999 123-45-67»<small>Поле «Телефон»</small></span><span class="tm num">14:03</span></li>
+        <li class="er"><span class="ic"><svg class="i"><use href="#x"/></svg></span><span class="tx">Не нашёл «Сохранить»<small>повторил через поиск</small></span><span class="tm num">14:02</span></li>
+        <li><span class="ic"><svg class="i"><use href="#type"/></svg></span><span class="tx">Ввёл «Иван Петров»<small>Поле «Имя»</small></span><span class="tm num">14:02</span></li>
+        <li><span class="ic"><svg class="i"><use href="#win"/></svg></span><span class="tx">Открыл Chrome<small>новое окно</small></span><span class="tm num">14:02</span></li>
+      </ul>
+      <div class="foot"><span>Сегодня: 4 задачи · 61 шаг</span><svg class="i"><use href="#gear"/></svg></div>
+    </div>
+
+    <div class="label">Оверлей · работает</div>
+    <div class="desk"><div class="win">Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="isl D-isl"><div class="r1"><span class="ring-s"></span>claude-code<span class="m">нажимает «Отправить»</span><button class="s">Стоп</button></div></div>
+      <div class="ret D-ret"></div>
+      <svg class="cur" width="20" height="20" viewBox="0 0 24 24"><path d="M4 3l15 7-6.5 2L10 19z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="label">Оверлей · просит разрешение</div>
+    <div class="desk"><div class="win">Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="isl D-isl big"><div class="r1"><span class="ring-s"></span>claude-code<span class="m num">5/8 · 2:14</span></div>
+        <div class="sub">Отправить письмо на ivan@petrov.ru?</div>
+        <div class="bt"><button class="p">Разрешить</button><button>Отклонить</button><button class="s">Стоп</button></div></div>
+    </div>
+    <div class="label">Оверлей · остановлен</div>
+    <div class="desk"><div class="win">Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="isl D-isl halt"><div class="r1"><span class="dot"></span>Агент остановлен<span class="m">Ctrl Alt Shift K</span><button>Продолжить</button></div></div>
+    </div>
+  </div>
+
+  <!-- E -->
+  <div class="col">
+    <h2>E · Тёплый графит</h2>
+    <p>Тёмная версия B: не чистый чёрный, а тёплый графит, засечный заголовок, план-чеклист. От C — кольцо прогресса и цифры. Стоп — терракотовая капсула. Остров в той же тёплой гамме, с аватаром-кольцом агента.</p>
+    <div class="E panel">
+      <div class="top"><b class="serif">Argus</b><span class="st"><i></i>работает</span></div>
+      <div class="task">
+        <h3 class="serif">Заполнить заявку в CRM и отправить менеджеру</h3>
+        <p>claude-code · начато в 14:02</p>
+        <div class="prog">
+          <span class="ring"><b class="num">5/8</b></span>
+          <span class="mt"><b>Нажимает «Отправить»</b><br>2:14 · 0 ошибок · 2 вкладки</span>
+          <button class="stop"><i></i>Стоп</button>
+        </div>
+      </div>
+      <div class="ask"><b>Нужно ваше разрешение</b>Отправить письмо на ivan@petrov.ru?<div class="bt"><button class="p">Разрешить</button><button>Отклонить</button></div></div>
+      <ul class="list">
+        <li class="ok"><svg class="i"><use href="#ck"/></svg><span>Открыть форму новой заявки<small>Chrome · crm.example.com</small></span><span class="tm num">14:02</span></li>
+        <li class="ok"><svg class="i"><use href="#ck"/></svg><span>Заполнить имя и телефон<small>2 поля · 1 повтор</small></span><span class="tm num">14:03</span></li>
+        <li class="now"><span class="sp"></span><span>Отправить заявку<small>нажимает «Отправить»</small></span><span class="tm">сейчас</span></li>
+        <li class="todo"><span class="c"></span><span>Проверить, что она появилась в списке</span></li>
+      </ul>
+      <div class="foot"><span>Ctrl Alt Shift K — остановить</span><svg class="i"><use href="#gear"/></svg></div>
+    </div>
+
+    <div class="label">Оверлей · работает</div>
+    <div class="desk"><div class="win">Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="isl E-isl"><div class="r1"><span class="av"></span><span class="t">Отправить заявку</span><span class="m">· 5/8</span><button class="s">Стоп</button></div></div>
+      <div class="ret E-ret"></div>
+      <svg class="cur" width="20" height="20" viewBox="0 0 24 24"><path d="M4 3l15 7-6.5 2L10 19z" fill="#3fd5bf" stroke="#1d1b18" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span class="E-tag">claude-code</span>
+    </div>
+    <div class="label">Оверлей · просит разрешение</div>
+    <div class="desk"><div class="win">Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="isl E-isl big"><div class="r1"><span class="av"></span><span class="t">Отправить заявку</span><span class="m num">5/8 · 2:14</span></div>
+        <div class="q">Отправить письмо на ivan@petrov.ru?<small>claude-code ждёт вашего ответа</small></div>
+        <div class="bt"><button class="p">Разрешить</button><button>Отклонить</button><button class="s">Стоп</button></div></div>
+    </div>
+    <div class="label">Оверлей · остановлен</div>
+    <div class="desk"><div class="win">Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="isl E-isl halt"><div class="r1"><span class="dot"></span><span class="t">Агент остановлен</span><span class="m">Ctrl Alt Shift K</span><button>Продолжить</button></div></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

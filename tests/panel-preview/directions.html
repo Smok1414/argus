@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Argus — направления дизайна</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #2a2a2e; font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; color: #eee; padding: 28px; }
+  h1 { font-size: 15px; font-weight: 600; color: #bbb; margin-bottom: 20px; letter-spacing: .01em; }
+  .row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 380px; }
+  .col > h2 { font-size: 20px; font-weight: 650; color: #fff; }
+  .col > p { font-size: 12.5px; color: #a0a0a8; margin: 4px 0 14px; line-height: 1.45; min-height: 36px; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #888; margin: 18px 0 8px; }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* fake desktop for the overlay */
+  .desk { position: relative; height: 250px; border-radius: 10px; overflow: hidden; background: #e9edf2; }
+  .desk .win { position: absolute; inset: 18px 18px 0 18px; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 1px 3px rgba(0,0,0,.15); padding: 18px 20px; color: #333; font-size: 12px; }
+  .desk .win b { display: block; font-size: 14px; margin-bottom: 12px; color: #111; }
+  .desk .win .f { height: 26px; border: 1px solid #d7dbe0; border-radius: 5px; margin: 6px 0 10px; width: 220px; padding: 5px 8px; color: #555; }
+  .desk .win .btnx { display: inline-block; padding: 6px 14px; border-radius: 5px; background: #2563eb; color: #fff; font-weight: 600; }
+
+  /* =========================== A — native dark =========================== */
+  .A { --bg:#0f0f11; --s1:#17171a; --s2:#1e1e22; --ln:rgba(255,255,255,.07); --tx:#ececef; --mu:#8e8e96; --fa:#5d5d65; --ag:#2dd4bf; --red:#f2555a; }
+  .A.panel { height: 640px; background: var(--bg); border-radius: 12px; border: 1px solid #000; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; color: var(--tx); }
+  .A .top { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; }
+  .A .logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg,#2dd4bf,#0e7490); }
+  .A .top b { font-weight: 600; font-size: 14px; }
+  .A .live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mu); }
+  .A .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ag); box-shadow: 0 0 0 3px rgba(45,212,191,.18); }
+  .A .run { margin: 0 10px; background: var(--s1); border: 1px solid var(--ln); border-radius: 12px; padding: 14px; }
+  .A .run-h { display: flex; align-items: center; gap: 8px; color: var(--mu); font-size: 12px; }
+  .A .av { width: 18px; height: 18px; border-radius: 5px; background: var(--ag); color: #062; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+  .A .run h3 { font-size: 15px; font-weight: 600; margin: 8px 0 10px; line-height: 1.3; }
+  .A .bar { height: 4px; border-radius: 4px; background: var(--s2); overflow: hidden; }
+  .A .bar i { display: block; width: 62%; height: 100%; background: var(--ag); border-radius: 4px; }
+  .A .meta { display: flex; justify-content: space-between; color: var(--fa); font-size: 11.5px; margin-top: 7px; }
+  .A .stop { display: flex; align-items: center; gap: 8px; margin-top: 12px; width: 100%; height: 34px; border-radius: 8px; border: 1px solid rgba(242,85,90,.35); background: rgba(242,85,90,.1); color: #ff8a8d; font: inherit; font-weight: 600; justify-content: center; }
+  .A .stop kbd { font: 11px "Segoe UI"; color: #c86a6d; margin-left: 4px; }
+  .A .steps { list-style: none; padding: 14px 14px 0 14px; flex: 1; overflow: hidden; }
+  .A .steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding: 7px 0; position: relative; }
+  .A .steps li:not(:last-child)::after { content: ""; position: absolute; left: 10.5px; top: 30px; bottom: -6px; width: 1px; background: var(--ln); }
+  .A .ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--mu); }
+  .A .ic svg.i { width: 12px; height: 12px; }
+  .A .ok .ic { color: var(--ag); background: rgba(45,212,191,.12); }
+  .A .now .ic { border: 1.5px solid var(--ag); background: transparent; }
+  .A .now .ic::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ag); }
+  .A .tt { line-height: 1.35; padding-top: 2px; }
+  .A .tt small { display: block; color: var(--fa); font-size: 12px; margin-top: 1px; }
+  .A .now .tt { color: #fff; }
+  .A .tm { color: var(--fa); font-size: 11.5px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .A .ask { margin: 2px 0 6px 32px; background: rgba(245,180,80,.08); border: 1px solid rgba(245,180,80,.25); border-radius: 10px; padding: 10px 12px; color: #f5c77a; font-size: 12.5px; }
+  .A .ask .bt { display: flex; gap: 6px; margin-top: 8px; }
+  .A .ask button { flex: 1; height: 28px; border-radius: 7px; border: 1px solid var(--ln); background: var(--s2); color: var(--tx); font: inherit; font-weight: 600; }
+  .A .ask button.p { background: #f5c77a; color: #2a1d05; border: 0; }
+  .A .foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--ln); padding: 10px 14px; color: var(--fa); font-size: 12px; }
+  .A .foot .g { margin-left: auto; color: var(--mu); }
+  /* A overlay: edge glow + top pill */
+  .A.desk .glow { position: absolute; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 2px rgba(45,212,191,.75), inset 0 0 28px 4px rgba(45,212,191,.35); pointer-events: none; }
+  .A.desk .pill { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 5px 0 12px; border-radius: 999px; background: rgba(20,20,23,.92); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 8px 24px rgba(0,0,0,.3); color: #ececef; font-size: 12.5px; white-space: nowrap; }
+  .A.desk .pill i { width: 7px; height: 7px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 0 3px rgba(45,212,191,.2); }
+  .A.desk .pill span { color: #8e8e96; }
+  .A.desk .pill button { height: 24px; padding: 0 10px; border-radius: 999px; border: 0; background: #f2555a; color: #fff; font: inherit; font-weight: 600; font-size: 12px; }
+  .A.desk .ret { position: absolute; left: 32px; top: 117px; width: 98px; height: 40px; border-radius: 8px; border: 2px solid #2dd4bf; box-shadow: 0 0 0 4px rgba(45,212,191,.18); }
+  .A.desk .cur { position: absolute; left: 100px; top: 138px; }
+  .A.desk .tag { position: absolute; left: 116px; top: 154px; background: #2dd4bf; color: #053b34; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px 999px 999px 999px; }
+
+  /* =========================== B — warm light =========================== */
+  .B { --bg:#f8f7f4; --s1:#fff; --s2:#f1efea; --ln:#e7e3dc; --tx:#1d1c1a; --mu:#6f6b63; --fa:#a29d93; --ag:#0d9488; --red:#d64545; }
+  .B.panel { height: 640px; background: var(--bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; color: var(--tx); }
+  .B .top { display: flex; align-items: center; gap: 10px; padding: 16px 16px 6px; }
+  .B .top b { font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+  .B .top .st { margin-left: auto; font-size: 12px; color: var(--mu); display: flex; align-items: center; gap: 6px; }
+  .B .top .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--ag); }
+  .B .task { margin: 10px 12px 0; background: var(--s1); border: 1px solid var(--ln); border-radius: 14px; padding: 14px 14px 10px; box-shadow: 0 1px 2px rgba(30,25,15,.04); }
+  .B .who { font-size: 12px; color: var(--mu); display: flex; gap: 6px; align-items: center; }
+  .B .who i { width: 8px; height: 8px; border-radius: 3px; background: var(--ag); }
+  .B .task h3 { font-family: Georgia, serif; font-weight: 500; font-size: 17px; line-height: 1.3; margin: 6px 0 12px; }
+  .B .list { list-style: none; }
+  .B .list li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; color: var(--mu); line-height: 1.35; }
+  .B .list .ok svg { color: var(--ag); }
+  .B .list .now { color: var(--tx); font-weight: 600; }
+  .B .list .now .sp { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--s2); border-top-color: var(--ag); flex: none; }
+  .B .list .todo .c { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ln); flex: none; }
+  .B .list small { display: block; font-weight: 400; color: var(--fa); font-size: 12px; }
+  .B .ask { margin: 12px 12px 0; border-radius: 14px; background: #fff7e8; border: 1px solid #f1dfb8; padding: 12px 14px; font-size: 13px; color: #5c4513; }
+  .B .ask b { display: block; margin-bottom: 2px; }
+  .B .ask .bt { display: flex; gap: 8px; margin-top: 10px; }
+  .B .ask button { height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid #e3cf9f; background: #fff; font: inherit; font-weight: 600; color: #5c4513; }
+  .B .ask button.p { background: #1d1c1a; border-color: #1d1c1a; color: #fff; }
+  .B .hist { padding: 14px 16px 0; flex: 1; }
+  .B .hist h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--fa); font-weight: 600; margin-bottom: 6px; }
+  .B .hist div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--ln); color: var(--mu); }
+  .B .hist div b { font-weight: 500; color: var(--tx); }
+  .B .stopbar { white-space: nowrap; margin: 12px; display: flex; align-items: center; gap: 10px; background: #1d1c1a; color: #fff; border-radius: 999px; padding: 6px 6px 6px 16px; font-size: 12.5px; }
+  .B .stopbar span { color: #b5b0a6; }
+  .B .stopbar button { margin-left: auto; height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--red); color: #fff; font: inherit; font-weight: 600; }
+  .B.desk .glow { position: absolute; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 3px rgba(217,119,87,.55), inset 0 0 40px 10px rgba(217,119,87,.22); }
+  .B.desk .pill { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 5px 0 14px; border-radius: 999px; background: #fffdf9; border: 1px solid #e7e3dc; box-shadow: 0 10px 30px rgba(40,30,10,.18); color: #1d1c1a; font-size: 12.5px; white-space: nowrap; }
+  .B.desk .pill .sp { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #eee8de; border-top-color: #d97757; }
+  .B.desk .pill span { color: #8a857b; }
+  .B.desk .pill button { height: 28px; padding: 0 12px; border-radius: 999px; border: 0; background: #1d1c1a; color: #fff; font: inherit; font-weight: 600; font-size: 12px; }
+  .B.desk .ret { position: absolute; left: 34px; top: 119px; width: 94px; height: 36px; border-radius: 8px; background: rgba(217,119,87,.14); border: 1.5px solid #d97757; }
+  .B.desk .cur { position: absolute; left: 100px; top: 138px; }
+
+  /* =========================== C — contrast island =========================== */
+  .C { --bg:#000; --s1:#0b0b0c; --s2:#151517; --ln:rgba(255,255,255,.09); --tx:#fafafa; --mu:#a1a1aa; --fa:#52525b; }
+  .C.panel { height: 640px; background: var(--bg); border-radius: 12px; border: 1px solid #222; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; color: var(--tx); }
+  .C .hero { padding: 18px 16px 16px; border-bottom: 1px solid var(--ln); background: radial-gradient(120% 90% at 0% 0%, rgba(45,212,191,.16), transparent 60%), radial-gradient(90% 80% at 100% 0%, rgba(139,92,246,.14), transparent 60%); }
+  .C .hero .k { font-size: 11px; color: var(--mu); display: flex; align-items: center; gap: 6px; }
+  .C .hero .k i { width: 6px; height: 6px; border-radius: 50%; background: #2dd4bf; }
+  .C .hero h3 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; margin: 10px 0 4px; }
+  .C .hero p { color: var(--mu); font-size: 12.5px; }
+  .C .nums { display: flex; gap: 22px; margin-top: 14px; }
+  .C .nums b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .C .nums span { color: var(--fa); font-size: 11px; }
+  .C .stop { margin-top: 14px; width: 100%; height: 40px; border-radius: 10px; border: 0; background: #fafafa; color: #000; font: inherit; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .C .stop i { width: 10px; height: 10px; background: #ef4444; border-radius: 2px; }
+  .C .stop kbd { font: 11px "Segoe UI"; color: #71717a; }
+  .C .feed { list-style: none; padding: 6px 8px; flex: 1; }
+  .C .feed li { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 8px; }
+  .C .feed li.now { background: var(--s2); }
+  .C .feed .ic { width: 28px; height: 28px; border-radius: 8px; background: var(--s1); border: 1px solid var(--ln); display: grid; place-items: center; color: var(--mu); }
+  .C .feed .now .ic { color: #2dd4bf; border-color: rgba(45,212,191,.4); }
+  .C .feed .tx { flex: 1; min-width: 0; }
+  .C .feed .tx small { display: block; color: var(--fa); font-size: 11.5px; }
+  .C .feed .tm { color: var(--fa); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .C .feed .er .ic { color: #f87171; }
+  .C.desk { background: #e9edf2; }
+  .C.desk .island { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 300px; background: #000; color: #fafafa; border-radius: 22px; padding: 10px 10px 10px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.35); font-size: 12.5px; }
+  .C.desk .island .r1 { display: flex; align-items: center; gap: 9px; }
+  .C.desk .island .ring { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(#2dd4bf 0 62%, #27272a 62% 100%); display: grid; place-items: center; }
+  .C.desk .island .ring::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #000; }
+  .C.desk .island .r1 span { color: #a1a1aa; margin-left: auto; font-size: 11.5px; }
+  .C.desk .island .sub { color: #a1a1aa; font-size: 12px; margin: 6px 0 8px 27px; }
+  .C.desk .island .bt { display: flex; gap: 6px; margin-left: 27px; }
+  .C.desk .island button { height: 26px; padding: 0 12px; border-radius: 999px; border: 0; background: #27272a; color: #fafafa; font: inherit; font-size: 12px; font-weight: 600; }
+  .C.desk .island button.s { background: #ef4444; }
+  .C.desk .ret { position: absolute; left: 31px; top: 116px; width: 100px; height: 42px; border-radius: 10px; border: 2px solid #2dd4bf; box-shadow: 0 0 0 4px rgba(139,92,246,.28); }
+  .C.desk .cur { position: absolute; left: 100px; top: 138px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="click" viewBox="0 0 24 24"><path d="M6 3.5l12 5.6-5.2 1.7L11 16.2z"/></symbol>
+  <symbol id="type" viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9.5 19h5"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="win" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 14h8"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9.5M18.5 7H20M4 17h1.5M10.5 17H20"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="M4 3l15 7-6.5 2L10 19z"/></symbol>
+</svg>
+
+<h1>Argus · три направления — боковая панель и оверлей на экране. Контент одинаковый, меняется только подача.</h1>
+
+<div class="row">
+
+  <!-- A -->
+  <div class="col">
+    <h2>A · Нативный тёмный</h2>
+    <p>Как Linear / Cursor 2026: нейтральный графит, мягкие радиусы, одна задача сверху с прогрессом, шаги — таймлайн с галочками. Оверлей — свечение по краю экрана + плашка сверху.</p>
+    <div class="A panel">
+      <div class="top"><span class="logo"></span><b>Argus</b><span class="live"><i></i>работает</span></div>
+      <div class="run">
+        <div class="run-h"><span class="av">C</span>claude-code · 2 мин</div>
+        <h3>Заполнить заявку в CRM и отправить менеджеру</h3>
+        <div class="bar"><i></i></div>
+        <div class="meta"><span>5 из 8 шагов</span><span>0 ошибок</span></div>
+        <button class="stop"><svg class="i"><use href="#x"/></svg>Остановить<kbd>Ctrl Alt Shift K</kbd></button>
+      </div>
+      <ul class="steps">
+        <li class="ok"><span class="ic"><svg class="i"><use href="#ck"/></svg></span><span class="tt">Открыл Chrome<small>crm.example.com/leads/new</small></span><span class="tm">14:02</span></li>
+        <li class="ok"><span class="ic"><svg class="i"><use href="#ck"/></svg></span><span class="tt">Ввёл «Иван Петров»<small>Поле «Имя»</small></span><span class="tm">14:02</span></li>
+        <li class="ok"><span class="ic"><svg class="i"><use href="#ck"/></svg></span><span class="tt">Выбрал «Тёплый лид»<small>Список «Статус»</small></span><span class="tm">14:03</span></li>
+        <li class="now"><span class="ic"></span><span class="tt">Нажимает «Отправить»</span><span class="tm">сейчас</span></li>
+        <li class="ask-li" style="display:block;padding:0"><div class="ask">Отправить письмо на ivan@petrov.ru?<div class="bt"><button>Отклонить</button><button class="p">Разрешить</button></div></div></li>
+        <li><span class="ic"><svg class="i"><use href="#eye"/></svg></span><span class="tt" style="color:var(--fa)">Проверить, что заявка появилась</span><span class="tm"></span></li>
+      </ul>
+      <div class="foot"><svg class="i"><use href="#win"/></svg>2 вкладки у агента<span class="g"><svg class="i"><use href="#gear"/></svg></span></div>
+    </div>
+    <div class="label">Оверлей</div>
+    <div class="A desk">
+      <div class="win"><b>Новая заявка</b>Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="glow"></div>
+      <div class="pill"><i></i>claude-code <span>нажимает «Отправить»</span><button>Стоп</button></div>
+      <div class="ret"></div>
+      <svg class="cur" width="20" height="20" viewBox="0 0 24 24"><path d="M4 3l15 7-6.5 2L10 19z" fill="#2dd4bf" stroke="#053b34" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span class="tag">claude-code</span>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <h2>B · Светлый тёплый</h2>
+    <p>Как Claude / Comet: тёплый светлый фон, засечный заголовок задачи, план-чеклист. Стоп — тёмная капсула снизу. Оверлей — тёплое свечение + плашка снизу по центру.</p>
+    <div class="B panel">
+      <div class="top"><b>Argus</b><span class="st"><i></i>claude-code работает</span></div>
+      <div class="task">
+        <div class="who"><i></i>claude-code · начато в 14:02</div>
+        <h3>Заполнить заявку в CRM и отправить менеджеру</h3>
+        <ul class="list">
+          <li class="ok"><svg class="i"><use href="#ck"/></svg><span>Открыть форму новой заявки</span></li>
+          <li class="ok"><svg class="i"><use href="#ck"/></svg><span>Заполнить имя, телефон и статус</span></li>
+          <li class="now"><span class="sp"></span><span>Отправить заявку<small>Нажимает «Отправить»</small></span></li>
+          <li class="todo"><span class="c"></span><span>Проверить, что она появилась в списке</span></li>
+        </ul>
+      </div>
+      <div class="ask"><b>Нужно ваше разрешение</b>Агент хочет отправить письмо на ivan@petrov.ru<div class="bt"><button class="p">Разрешить</button><button>Отклонить</button></div></div>
+      <div class="hist"><h4>Сегодня</h4>
+        <div><b>Выгрузить отчёт за неделю</b><span>13:40</span></div>
+        <div><b>Переименовать 42 файла</b><span>11:15</span></div>
+        <div><b>Найти счёт в почте</b><span>09:58</span></div>
+      </div>
+      <div class="stopbar">Агент управляет браузером<button>Остановить</button></div>
+    </div>
+    <div class="label">Оверлей</div>
+    <div class="B desk">
+      <div class="win"><b>Новая заявка</b>Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="glow"></div>
+      <div class="ret"></div>
+      <svg class="cur" width="20" height="20" viewBox="0 0 24 24"><path d="M4 3l15 7-6.5 2L10 19z" fill="#d97757" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <div class="pill"><span class="sp"></span>Argus работает <span>· отправляет заявку</span><button>Стоп</button></div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <h2>C · Контрастный «остров»</h2>
+    <p>Как Raycast / Vercel: чистый чёрный, крупная типографика и цифры, акцент-градиент только на живом. Оверлей — «динамический остров» сверху, раскрывается при запросе.</p>
+    <div class="C panel">
+      <div class="hero">
+        <div class="k"><i></i>claude-code · работает 2:14</div>
+        <h3>Заполнить заявку в CRM</h3>
+        <p>Сейчас: нажимает «Отправить»</p>
+        <div class="nums"><div><b>5/8</b><span>шагов</span></div><div><b>0</b><span>ошибок</span></div><div><b>2</b><span>вкладки</span></div></div>
+        <button class="stop"><i></i>Остановить агента <kbd>Ctrl Alt Shift K</kbd></button>
+      </div>
+      <ul class="feed">
+        <li class="now"><span class="ic"><svg class="i"><use href="#click"/></svg></span><span class="tx">Нажимает «Отправить»<small>button · crm.example.com</small></span><span class="tm">сейчас</span></li>
+        <li><span class="ic"><svg class="i"><use href="#type"/></svg></span><span class="tx">Ввёл «+7 999 123-45-67»<small>Поле «Телефон»</small></span><span class="tm">14:03</span></li>
+        <li><span class="ic"><svg class="i"><use href="#type"/></svg></span><span class="tx">Ввёл «Иван Петров»<small>Поле «Имя»</small></span><span class="tm">14:02</span></li>
+        <li class="er"><span class="ic"><svg class="i"><use href="#x"/></svg></span><span class="tx">Не нашёл «Сохранить»<small>повторил через поиск</small></span><span class="tm">14:02</span></li>
+        <li><span class="ic"><svg class="i"><use href="#key"/></svg></span><span class="tx">Ctrl + L<small>адресная строка</small></span><span class="tm">14:02</span></li>
+        <li><span class="ic"><svg class="i"><use href="#win"/></svg></span><span class="tx">Открыл Chrome<small>новое окно</small></span><span class="tm">14:02</span></li>
+      </ul>
+    </div>
+    <div class="label">Оверлей</div>
+    <div class="C desk">
+      <div class="win"><b>Новая заявка</b>Имя<div class="f">Иван Петров</div><span class="btnx">Отправить</span></div>
+      <div class="island">
+        <div class="r1"><span class="ring"></span>claude-code<span>5/8 · 2:14</span></div>
+        <div class="sub">Хочет отправить письмо на ivan@petrov.ru</div>
+        <div class="bt"><button>Разрешить</button><button>Отклонить</button><button class="s">Стоп</button></div>
+      </div>
+      <div class="ret"></div>
+      <svg class="cur" width="20" height="20" viewBox="0 0 24 24"><path d="M4 3l15 7-6.5 2L10 19z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
