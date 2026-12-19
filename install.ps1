@@ -162,9 +162,10 @@ if (-not $NoBrowser) {
 
 if (-not $NoPath) {
   $entries = Split-PathList (Get-UserPath)
-  if (-not ($entries | Where-Object { Same-Dir $_ $dir })) {
-    Set-UserPath ((@($entries) + $dir) -join ';')
-    Write-Host "Added $dir to your PATH: open a new terminal and type  argus doctor"
+  $others = @($entries | Where-Object { -not (Same-Dir $_ $dir) })
+  if ($entries.Count -eq 0 -or -not (Same-Dir $entries[0] $dir)) {
+    Set-UserPath ((@($dir) + $others) -join ';')
+    Write-Host "Added $dir to the start of your PATH: open a new terminal and type  argus doctor"
   }
 }
 
