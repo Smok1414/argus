@@ -239,10 +239,10 @@ section{padding:104px 0;border-top:1px solid var(--line)}
 
 /* ------------------------------------------------------------------ loop */
 .loop-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;margin-top:46px;align-items:start}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
-.steps li{position:relative;padding:22px 22px 22px 74px}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:22px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 1rem var(--mono);color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35)}
-.steps h3 span{color:var(--teal);font-family:var(--mono);font-size:.92em;font-weight:600}
+.oldsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.oldsteps li{position:relative;padding:22px 22px 22px 74px}
+.oldsteps li::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:22px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 1rem var(--mono);color:var(--teal);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35)}
+.oldsteps h3 span{color:var(--teal);font-family:var(--mono);font-size:.92em;font-weight:600}
 .term{background:#0a0c10;border:1px solid var(--line2);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.85)}
 .term-h{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font:600 .78rem var(--mono);color:var(--muted)}
 .term-h i{width:10px;height:10px;border-radius:50%;background:#2a303b}
@@ -284,7 +284,7 @@ section{padding:104px 0;border-top:1px solid var(--line)}
 .mini{margin-top:16px}
 
 /* ------------------------------------------------------------------ safety */
-.brakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:46px}
+.oldbrakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:46px}
 .brake{padding:26px 24px}
 .brake .keys{margin-bottom:18px;min-height:34px}
 .brake h3{font-size:1.2rem}
@@ -426,7 +426,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
 @media(max-width:1000px){
   .loop-grid,.split{grid-template-columns:minmax(0,1fr)}
   .split{gap:32px}
-  .brakes,.tiles,.inst{grid-template-columns:minmax(0,1fr)}
+  .oldbrakes,.tiles,.inst{grid-template-columns:minmax(0,1fr)}
   .shots{grid-template-columns:minmax(0,1fr)}
   .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -447,8 +447,8 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
   .bw-page{min-height:250px}
   .foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .foot>div:first-child{grid-column:1/-1}
-  .steps li{padding:20px 18px 20px 66px}
-  .steps li::before{left:16px;top:20px}
+  .oldsteps li{padding:20px 18px 20px 66px}
+  .oldsteps li::before{left:16px;top:20px}
   .lane{grid-template-columns:minmax(0,1fr)}
   .lane .who2{margin-bottom:-4px}
   .card,.brake,.tile,.inst>li{padding:20px}
@@ -481,6 +481,76 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
   .ag-ptr.p1{transform:translate(-4px,2px)}
   .track::after{display:none}
 }
+
+/* ------------------------------------------------------------------ the paper half (after the hero) */
+.paper{--p-bg:#f7f5f0;--p-ink:#1c1b19;--p-mute:#6b665e;--p-line:#e3ddd2;--p-teal:#0f9f8c;background:var(--p-bg);color:var(--p-ink)}
+.paper section{padding:112px 0;border-top:1px solid var(--p-line)}
+.paper section:first-child{border-top:0}
+.paper a{color:var(--p-teal)}
+.paper code{background:#ebe7de;color:var(--p-ink)}
+.serif{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.015em}
+.paper h2{font:500 clamp(2rem,4.6vw,3.3rem)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:var(--p-ink)}
+.paper h2 em{font-style:italic;color:var(--p-teal)}
+.paper .kicker{margin:0 0 18px;font:600 .78rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--p-mute)}
+.paper .lead{margin:22px 0 0;max-width:34em;font-size:1.12rem;line-height:1.6;color:var(--p-mute)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:start}
+.term{background:#111110;color:#e9edf4;border-radius:18px;padding:26px 28px;font:400 .93rem/1.75 var(--mono);box-shadow:0 40px 80px -40px #1c1b1966;overflow-x:auto}
+.term .c{color:#7a7f8a}.term .t{color:#34d3bd}.term .a{color:#f5c77a}.term .r{color:#ff7a7f}
+.term pre{margin:0;font:inherit;white-space:pre}
+.ledger{margin-top:80px;border-top:2px solid var(--p-ink)}
+.ledger h3{font:500 1.5rem/1.2 Georgia,serif;margin:28px 0 6px;color:var(--p-ink)}
+.ledger .sub{margin:0 0 18px;color:var(--p-mute);font-size:.98rem}
+.ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ledger th{font:600 .74rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--p-mute);text-align:right;padding:10px 0;border-bottom:1px solid var(--p-line)}
+.ledger th:first-child,.ledger td:first-child{text-align:left}
+.ledger td{padding:18px 0;border-bottom:1px solid var(--p-line);text-align:right;font-size:1.05rem}
+.ledger td:first-child{font-weight:600}
+.ledger td .x{font:500 2rem/1 Georgia,serif;color:var(--p-teal)}
+.ledger td .dim{color:var(--p-mute)}
+.fine2{margin:16px 0 0;font-size:.88rem;color:var(--p-mute)}
+.pbrakes{display:block!important;list-style:none;margin:0;padding:0;counter-reset:b}
+.pbrakes li{counter-increment:b;display:grid;grid-template-columns:56px 1fr;gap:18px;padding:24px 0;border-top:1px solid var(--p-line)}
+.pbrakes li:first-child{border-top:0;padding-top:0}
+.pbrakes li::before{content:counter(b);font:500 2.6rem/1 Georgia,serif;color:var(--p-teal)}
+.pbrakes b{display:block;margin-bottom:6px;font-size:1.1rem;color:var(--p-ink)}
+.pbrakes span{display:block;color:var(--p-mute);line-height:1.55}
+.shot{border-radius:20px;box-shadow:0 40px 90px -45px #1c1b1980,0 0 0 1px var(--p-line);background:#fff;width:100%;height:auto}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:28px;margin-top:56px;justify-content:start}
+.facts{margin:30px 0 0;padding:0;list-style:none;display:grid;gap:12px;max-width:36em}
+.facts li{padding-left:22px;position:relative;color:var(--p-mute);line-height:1.55}
+.facts li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--p-teal)}
+.facts b{color:var(--p-ink);font-weight:600}
+.band{background:#0b0b0b;color:#fafaf8;position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 90% -20%,#0f9f8c55,transparent 60%),radial-gradient(50% 90% at 0% 120%,#34d3bd1a,transparent 60%)}
+.band .wrap{position:relative}
+.paper .band{border-top:0}
+.band h2{color:#fafaf8}.band h2 em{color:#34d3bd}
+.band .lead{color:#a1a1aa}
+.psteps{display:grid!important;grid-template-columns:1fr!important;margin:0;padding:0;list-style:none;display:grid;gap:22px;counter-reset:s}
+.psteps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:baseline;color:#c9ccd3;line-height:1.55}
+.psteps li::before{content:counter(s);font:500 1.9rem/1 Georgia,serif;color:#34d3bd}
+.psteps b{color:#fafaf8}
+.dl{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:16px 28px;border-radius:999px;background:#34d3bd;color:#04211d;font:650 1.05rem/1 var(--font);text-decoration:none}
+.dl:hover{background:#5eead4;color:#04211d}
+.band .note{margin:18px 0 0;font-size:.92rem;color:#8b8f99;max-width:34em}
+.faq2{max-width:820px}
+.faq2 details{border-top:1px solid var(--p-line);padding:22px 0}
+.faq2 details:last-child{border-bottom:1px solid var(--p-line)}
+.faq2 summary{cursor:pointer;list-style:none;font:500 1.3rem/1.3 Georgia,serif;color:var(--p-ink);display:flex;justify-content:space-between;gap:20px}
+.faq2 summary::-webkit-details-marker{display:none}
+.faq2 summary::after{content:"+";font:400 1.6rem/1 var(--font);color:var(--p-teal)}
+.faq2 details[open] summary::after{content:"\2212"}
+.faq2 p{margin:14px 0 0;color:var(--p-mute);line-height:1.65;max-width:42em}
+.foot2{background:#0b0b0b;color:#8b8f99;padding:44px 0;font-size:.92rem}
+.foot2 .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.foot2 a{color:#c9ccd3}
+.foot2 nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+@media (max-width:860px){
+  .paper section{padding:76px 0}
+  .split,.duo{grid-template-columns:1fr}
+  .ledger td .x{font-size:1.5rem}
+  .ledger td,.ledger th{font-size:.9rem}
+}
 </style>
 </head>
 <body>
@@ -501,12 +571,10 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
     <a class="brand" href="#top" aria-label="Argus, home"><svg aria-hidden="true"><use href="#logo"/></svg>Argus</a>
     <nav aria-label="Primary">
       <ul class="nav">
-        <li><a href="#loop">The loop</a></li>
-        <li><a href="#browser">Browser</a></li>
-        <li><a href="#safety">Safety</a></li>
-        <li><a href="#agents">Agents</a></li>
-        <li><a href="#numbers">Numbers</a></li>
-        <li><a href="#tools">Tools</a></li>
+        <li><a href="#loop">How it works</a></li>
+        <li><a href="#control">Control</a></li>
+        <li><a href="#browser">Chrome</a></li>
+        <li><a href="#install">Install</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -515,14 +583,11 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
       <details class="menu">
         <summary aria-label="Open the section menu">Menu</summary>
         <ul>
-          <li><a href="#loop">The loop</a></li>
-          <li><a href="#browser">Browser</a></li>
-          <li><a href="#safety">Safety</a></li>
-          <li><a href="#agents">Agents</a></li>
-          <li><a href="#numbers">Numbers</a></li>
-          <li><a href="#tools">Tools</a></li>
-          <li><a href="#install">Install</a></li>
-          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#loop">How it works</a></li>
+        <li><a href="#control">Control</a></li>
+        <li><a href="#browser">Chrome</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#faq">FAQ</a></li>
         </ul>
       </details>
     </div>
@@ -620,7 +685,7 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
       <div class="stat" role="listitem"><b>459 <em>ms</em></b><span>Click by ref, wait for the UI to settle, return the delta.</span></div>
       <div class="stat" role="listitem"><b>~1,260 <em>tokens</em></b><span>One full-monitor screenshot, for comparison.</span></div>
     </div>
-    <p class="stats-note">Median of 9 on one laptop, 1920×1080 at 125 % scaling. Method and caveats in <a href="#numbers">Built to be measured</a>.</p>
+    <p class="stats-note">Median of 9 on one laptop, 1920×1080 at 125 % scaling. Method and caveats in <a href="#loop">Built to be measured</a>.</p>
 
     <div class="works">
       <span>Connects to</span><span class="c">Claude Code</span><span class="c">opencode</span><span>and any MCP client over stdio or local HTTP: Claude Desktop, Cursor, …</span>
@@ -628,62 +693,65 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
   </div>
 </section>
 
-<!-- ================================================================ LOOP -->
+<div class="paper">
+
+<!-- ================================================================ HOW IT WORKS -->
 <section id="loop" aria-labelledby="loop-h">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">The loop</p>
-      <h2 id="loop-h">See → act → know what changed</h2>
-      <p class="lede">Most computer-use setups send a screenshot before and after every step. Argus reads the UI as text and answers every action with its effect, so the agent never has to look again to learn what happened.</p>
+    <div class="split">
+      <div>
+        <p class="kicker">How it works</p>
+        <h2 id="loop-h">The agent never looks at a <em>screenshot.</em></h2>
+        <p class="lead">Argus reads a window as a short text outline with a reference for every control. The agent acts on a reference, and the answer is what changed: new windows, moved focus, changed values, or an honest <code>NOTHING CHANGED</code>.</p>
+      </div>
+      <div class="term" role="img" aria-label="Example: the agent reads the Preferences window, clicks a checkbox and is told it is now checked.">
+<pre><span class="c"># the agent reads the window</span>
+<span class="t">see</span>
+  window "Preferences"
+    e29 field "Email"
+    e31 checkbox "Subscribe to updates"
+    e32 button "Save"
+
+<span class="c"># it acts on a reference</span>
+<span class="t">click</span> e31
+  OK click e31 checkbox "Subscribe to updates"
+  <span class="a">~ e31 checkbox [checked]  (now checked)</span></pre>
+      </div>
     </div>
 
-    <div class="loop-grid">
-      <ol class="steps">
-        <li class="card">
-          <h3><span>see</span> reads the window as text</h3>
-          <p>One line per element with a stable ref: <code>e12 button "Save" [disabled]</code>. The whole tree arrives in a single cross-process UI Automation call. Screenshots and OCR are there for pixels, not for every step.</p>
-        </li>
-        <li class="card">
-          <h3><span>click type key scroll drag</span> act</h3>
-          <p>Target by ref (<code>e12</code>), by name (<code>"button:Save"</code>) or by pixel. A name that matches twice is an error with the candidates listed, never a guess. Typing presses real keys in the layout that has each character, then reads the field back.</p>
-        </li>
-        <li class="card">
-          <h3>Every action returns a <span>delta</span></h3>
-          <p>After the UI settles: new windows with their controls, focus moves, changed values, elements that appeared or vanished. Or an explicit <code>NOTHING CHANGED</code>.</p>
-        </li>
+    <div class="ledger">
+      <h3>The same task, with and without screenshots</h3>
+      <p class="sub">Four real tasks on a real desktop, run through the same server. Tokens are estimated input tokens.</p>
+      <table>
+        <thead><tr><th>Task</th><th>Argus</th><th>Screenshot loop</th><th>Saved</th></tr></thead>
+        <tbody>
+          <tr><td>Type in Notepad and save</td><td>960 <span class="dim">· 3 calls</span></td><td>5,497 <span class="dim">· 10 calls</span></td><td><span class="x">5.7×</span></td></tr>
+          <tr><td>Calculator: 7 × 6</td><td>718 <span class="dim">· 2 calls</span></td><td>6,308 <span class="dim">· 9 calls</span></td><td><span class="x">8.8×</span></td></tr>
+          <tr><td>Fill and submit a form</td><td>275 <span class="dim">· 4 calls</span></td><td>10,049 <span class="dim">· 8 calls</span></td><td><span class="x">36×</span></td></tr>
+          <tr><td>Update a record in the browser</td><td>276 <span class="dim">· 2 calls</span></td><td>9,983 <span class="dim">· 5 calls</span></td><td><span class="x">36×</span></td></tr>
+        </tbody>
+      </table>
+      <p class="fine2">The screenshot loop is given perfect click coordinates, the best case for it. Method and code: <a href="https://github.com/Smok1414/argus/blob/main/docs/benchmarks/METHODOLOGY.md">METHODOLOGY.md</a>, <code>tests/bench.mjs</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ CONTROL -->
+<section id="control" aria-labelledby="control-h">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker">Control</p>
+        <h2 id="control-h">You always hold the <em>brakes.</em></h2>
+        <p class="lead">A small black island sits at the top of your screen for as long as an agent works. It is not a log you can miss: it is the thing you can press.</p>
+        <img class="shot" style="margin-top:36px" src="../img/island-states.png" width="1400" height="672" loading="lazy" alt="The Argus status island in three states: Agent is thinking, asking for approval with Allow, Deny and Stop buttons, and Agent stopped with a Resume button.">
+      </div>
+      <ol class="pbrakes">
+        <li><div><b>Stop is on screen</b><span>Every state of the island has a red Stop. Any click on it halts the agent.</span></div></li>
+        <li><div><b>One key stops every agent</b><span>Press Esc twice or Ctrl+Alt+Shift+K. Resume needs the same key or a physical click. The agent cannot resume itself.</span></div></li>
+        <li><div><b>Allow needs your hand</b><span>When an action needs approval, the island opens into a card. Only a real mouse click can press Allow; input the agent injects is ignored.</span></div></li>
+        <li><div><b>Some doors stay shut</b><span>Risky shell commands ask first. Bank, payment and password sites are refused. The island is excluded from screenshots, so the agent never reads its own overlay.</span></div></li>
       </ol>
-
-      <figure class="term">
-        <div class="term-h"><i></i><i></i><i></i><span>MCP session</span></div>
-<pre><span class="p">&gt;</span> <span class="k">see</span> <span class="a">{"window": "Preferences"}</span>
-<span class="a">e29 field "Email" = "ada@example.com"
-e31 checkbox "Subscribe to updates"
-e32 button "Save"</span>
-
-<span class="p">&gt;</span> <span class="k">click</span> <span class="a">{"target": "checkbox:Subscribe to updates"}</span>
-<span class="ok">OK</span> click e31 checkbox "Subscribe to updates" at 412,517
-<span class="chg">~</span> e31 checkbox "Subscribe to updates" [checked]  <span class="a">(now checked)</span>
-
-<span class="p">&gt;</span> <span class="k">click</span> <span class="a">{"target": "button:Save", "expect": {"text": "Saved"}}</span>
-<span class="ok">OK</span> click e32 button "Save"
-<span class="add">+</span> Saved</pre>
-        <figcaption class="term-f">The first click and its delta are verbatim from the README; the rest is an example in the same format.</figcaption>
-      </figure>
-    </div>
-
-    <div class="grid g3 loop-more">
-      <div class="card">
-        <h3><code>expect</code>: did it work?</h3>
-        <p>A delta says what changed, not whether the step succeeded. <code>expect</code> (<code>text</code>, <code>element</code>, <code>gone</code>, <code>window</code>, <code>window_gone</code>, <code>url</code>) fails the call if it is not true afterwards, shows what is there instead, and says the input <em>was</em> sent, so nothing is repeated blindly. A typo in it is refused before anything is clicked.</p>
-      </div>
-      <div class="card">
-        <h3><code>NOTHING CHANGED</code> means stop</h3>
-        <p>The cheapest signal that the last step was wrong. Before reporting it, Argus waits up to 0.7 s for a slow app to react, so an agent told “nothing happened” does not press Save twice.</p>
-      </div>
-      <div class="card">
-        <h3>Fewer round-trips</h3>
-        <p><code>batch</code> runs a known sequence in one call with one delta and stops at the first failure. <code>wait until=change</code> replaces poll loops. <code>app launch</code> returns the new window’s tree once it accepts input.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -691,376 +759,38 @@ e32 button "Save"</span>
 <!-- ================================================================ BROWSER -->
 <section id="browser" aria-labelledby="browser-h">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Browser extension</p>
-      <h2 id="browser-h">Your browser, your logins</h2>
-      <p class="lede">Without the extension, <code>browser</code> drives a separate Edge or Chrome window with an empty profile. With it, the agent works in <em>your</em> Chrome or Edge and you can watch its steps in a side panel. New agent tabs open in the background by default; <code>show: true</code> brings one forward. An in-page cursor shows where the agent acts without moving your Windows pointer.</p>
+    <p class="kicker">The browser extension</p>
+    <h2 id="browser-h">Your own Chrome, <em>your logins.</em></h2>
+    <p class="lead">The extension lets the agent work in tabs of your real browser, and its side panel shows every step of every agent, with the result of each.</p>
+    <div class="duo">
+      <img class="shot" src="../img/panel-working-only.png" width="472" height="756" loading="lazy" alt="The Argus side panel while an agent works: a dark card with the agent name, step counters and a Stop button above a timeline of steps.">
+      <img class="shot" src="../img/panel-approval-only.png" width="472" height="756" loading="lazy" alt="The side panel with a step waiting for approval, highlighted in amber.">
     </div>
-
-    <div class="split">
-      <div>
-        <ul class="ticks">
-          <li><b>New tabs next to yours</b>, kept together in an Argus tab group. Or one of your open tabs, if you point it there (<code>tab: 3</code>).</li>
-          <li><b>Real DevTools, not pixels.</b> Exact page text, every link, button and field with an id, trusted clicks and typing that work while the window is covered, background screenshots, page dialogs.</li>
-          <li><b>Live feed and a Stop button.</b> The panel shows every step every Argus session takes on this PC, teal when it worked, red when it failed, amber when it waits for you. Stop halts all sessions at once, like Esc Esc.</li>
-          <li><b>You can always pull the tab back.</b> A controlled tab shows the browser’s own “is debugging this browser” bar; Cancel takes it away from Argus for good.</li>
-        </ul>
-      </div>
-
-      <figure class="bw" aria-hidden="true">
-        <div class="bw-t"><span class="t">Inbox</span><span class="t">Docs</span><span class="g"><b>Argus</b><span class="t on">Orders</span><span class="t">Invoice</span></span></div>
-        <div class="bw-b"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#6b7587" stroke-width="1.5"/></svg><span class="url">shop.example/orders/1042</span><svg viewBox="0 0 128 128"><use href="#logo"/></svg></div>
-        <div class="bw-i"><span>Argus is debugging this browser</span><u>Cancel</u></div>
-        <div class="bw-body">
-          <div class="bw-page">
-            <h4>Order 1042</h4>
-            <div class="row" style="width:86%"></div><div class="row" style="width:64%"></div><div class="row" style="width:72%"></div>
-            <div class="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Attach a file to this order</div>
-            <div class="cap2"><i></i>Waiting for your approval: upload report.pdf to shop.example<em>Allow</em></div>
-          </div>
-          <div class="pnl">
-            <div class="ph"><svg><use href="#logo"/></svg><b>Argus</b><span class="who"><i></i>Researcher</span></div>
-            <div class="pstop"><i></i>Stop the agent</div>
-            <ol class="feed">
-              <li><i class="d"></i><div><div class="rt"><code>browser</code> open</div><div class="rr">OK opened shop.example/orders/1042</div></div></li>
-              <li><i class="d err"></i><div><div class="rt"><code>click</code> “Download”</div><div class="rr err">expected text “Saved”, not found</div></div></li>
-              <li><i class="d wait"></i><div><div class="rt"><code>browser</code> upload</div><div class="rr wait">report.pdf waits for approval</div></div></li>
-              <li><i class="d run"></i><div><div class="rt"><code>browser</code> diagnostics</div><div class="rr">…</div></div></li>
-            </ol>
-          </div>
-        </div>
-      </figure>
-    </div>
-
-    <div class="grid g3 mini">
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></div>
-        <h3>Uploads need your yes</h3>
-        <p>Every upload names the file and the site and waits for you. Files on the protected list (<code>.ssh</code>, <code>.env</code>, key stores) are refused outright.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
-        <h3>Off-limits sites</h3>
-        <p>Banking, payment, password-manager and account pages (<code>browser.deny_sites</code>) are not opened, not read and not touched, including when a click would land there.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></div>
-        <h3>Downloads, reported</h3>
-        <p>The action that starts a download says so. <code>wait until=download</code> blocks until it finishes and returns the saved path.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <h3>Diagnostics tied to actions</h3>
-        <p><code>browser action=diagnostics</code> collects JS exceptions, console errors and failed requests, each filed under the action that caused it. No headers, cookies or bodies; query strings are cut.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-        <h3>Nothing listens on the network</h3>
-        <p>The browser starts the bridge itself through native messaging, only for this extension’s id. Argus sessions reach it over a named pipe open to your Windows account only.</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></div>
-        <h3>A master switch</h3>
-        <p>Switch the extension off and no agent gets in. When Argus is not running the extension holds no tab, and tabs it has not used for 3 minutes are released.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================ SAFETY -->
-<section id="safety" aria-labelledby="safety-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Safety</p>
-      <h2 id="safety-h">Brakes that do not cost power</h2>
-      <p class="lede">Full control of a computer needs brakes. Argus puts three of them in your hands at all times, and none of them takes a capability away from the agent.</p>
-    </div>
-
-    <div class="brakes">
-      <div class="card brake">
-        <div class="keys"><kbd class="key">Esc</kbd><kbd class="key">Esc</kbd></div>
-        <h3>Quick stop</h3>
-        <p>Press Esc twice within half a second. Only real key presses count; the agent’s own Esc never does. It only stops: resuming needs the hotkey or a mouse click on Resume.</p>
-      </div>
-      <div class="card brake">
-        <div class="keys"><span class="key">Move the mouse</span></div>
-        <h3>Take over by using the computer</h3>
-        <p>Move the mouse (more than a small bump) or press a key while the agent acts, and it drops the action on the spot and waits until you are done. A pause, not a stop. Before it injects input it waits for you to stop typing, and gives up rather than fight you.</p>
-      </div>
-      <div class="card brake">
-        <div class="keys"><kbd class="key">Ctrl</kbd><span class="plus">+</span><kbd class="key">Alt</kbd><span class="plus">+</span><kbd class="key">Shift</kbd><span class="plus">+</span><kbd class="key">K</kbd></div>
-        <h3>Emergency stop</h3>
-        <p>Halts every running and future action in every Argus instance at once, releases held keys and shows a red banner. Only pressing it again resumes. The agent cannot press it, and it cannot resume itself.</p>
-      </div>
-    </div>
-
-    <div class="shots">
-      <figure class="shot">
-        <img src="../img/island-states.png" width="1400" height="672" loading="lazy" alt="The Argus status island in three states: Agent is thinking, asking for approval with Allow, Deny and Stop buttons, and Agent stopped with a Resume button.">
-        <figcaption>
-          <b>The status island</b> sits at the top centre of the screen: the agent's name, what it is doing right now, and a Stop button. When it needs your approval it opens into a card with Allow, Deny and Stop. Allow and Resume accept only a physical mouse click. It is excluded from screen capture, so the agent never reads its own overlay.
-          <div class="states">
-            <span><i style="background:var(--teal)"></i>working</span>
-            <span><i class="hollow"></i>thinking</span>
-            <span><i style="background:var(--amber)"></i>waiting for you</span>
-            <span><i style="background:#ef4444"></i>stopped</span>
-          </div>
-        </figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="../img/reticle.png" width="1380" height="240" loading="lazy" alt="The click-target reticle: teal brackets with the element’s name appear around the key about to be clicked, then disappear after the click.">
-        <figcaption>
-          <b>The target reticle</b> brackets the spot about to be clicked, with the element’s name, a moment before the click. Your real pointer is never covered or replaced. With Windows animations off, everything is static.
-        </figcaption>
-      </figure>
-    </div>
-
-    <div class="grid g3" style="margin-top:16px">
-      <div class="card">
-        <h3>Human approval</h3>
-        <p>Risky shell commands, and any app you list under <code>apps.confirm</code>, ask you through the client’s approval UI. Accept means yes. Each approval belongs to exactly one call, is used once and expires after 10 minutes.</p>
-      </div>
-      <div class="card">
-        <h3>Policy</h3>
-        <p>Deny and allow lists for apps and window titles, read-only and protected paths, blocked shell patterns, reserved key combinations, a rate limit, and a read-only mode (<code>--observe</code>).</p>
-      </div>
-      <div class="card">
-        <h3>Your windows stay yours</h3>
-        <p>Closing, minimizing, moving or resizing a window the agent did not open asks you first, Alt+F4 and Ctrl+W included. So does closing one of your browser tabs.</p>
-      </div>
-      <div class="card">
-        <h3>Focus guards</h3>
-        <p>Keystrokes are refused if the active window changed since the agent last looked, and a typing run stops mid-text if another window grabs focus.</p>
-      </div>
-      <div class="card">
-        <h3>Screen text is data</h3>
-        <p>UI-derived text is quoted and escaped so it cannot forge the output, text that looks like instructions to the model is flagged as untrusted, and windows of denied apps are blacked out of screenshots.</p>
-      </div>
-      <div class="card">
-        <h3>Redacted audit journal</h3>
-        <p>Every call with arguments, outcome and duration, one JSONL file per day. Typed text, clipboard and values are stored only as their length, and only the first line of each result. <code>argus report</code> turns it into an HTML page.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================ AGENTS -->
-<section id="agents" aria-labelledby="agents-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Identity and input lock</p>
-      <h2 id="agents-h">Several agents, one desktop</h2>
-      <p class="lede">Each MCP client starts its own Argus process, and all of them share one Argus host: one set of input hooks, one kill switch that stops every agent, one stack of status islands. Two agents on one PC can be told apart on screen, and they cannot trample each other’s clicks.</p>
-    </div>
-
-    <div class="split">
-      <div>
-        <h3 style="margin-bottom:.5em">A name and a colour for every agent</h3>
-        <p style="color:var(--muted)">An agent calls <code>identity</code> and picks a short name for its role (“Researcher”, “Tester”) and a colour. That name and colour appear on its on-screen pointer, its target reticle, its entries in the Argus panel and its browser tab group. Until it picks one, it is called like its client.</p>
-        <div class="swatches" role="img" aria-label="Palette: teal, blue, purple, pink, red, orange, yellow, green, grey. Any #RRGGBB also works.">
-          <i style="--c:#2dd4bf"></i><i style="--c:#3b82f6"></i><i style="--c:#a855f7"></i><i style="--c:#ec4899"></i><i style="--c:#ef4444"></i><i style="--c:#f97316"></i><i style="--c:#eab308"></i><i style="--c:#22c55e"></i><i style="--c:#94a3b8"></i>
-        </div>
-        <p style="color:var(--muted);font-size:.9rem">teal, blue, purple, pink, red, orange, yellow, green, grey, or any <code>#RRGGBB</code>. Browser tab groups use the closest of the same name.</p>
-        <figure class="shot" style="max-width:276px;margin-top:20px">
-          <img src="../img/agent-pointer.png" width="250" height="105" loading="lazy" alt="The agent pointer in the product: a purple arrow labelled Researcher next to the target reticle around a Select button.">
-          <figcaption style="padding-top:10px;font-size:.84rem"><b>The real pointer</b>, from the product.</figcaption>
-        </figure>
-      </div>
-      <figure class="ag-desk" aria-hidden="true">
-        <div class="ag-tabs"><span class="t">Inbox</span><span class="g" style="--ag:#a855f7"><b>Researcher</b><span class="t">Docs</span></span><span class="g" style="--ag:#f97316"><b>Tester</b><span class="t">Staging</span></span></div>
-        <div class="ag-win a"><i></i><i></i><i></i><i></i></div>
-        <div class="ag-win b"><i></i><i></i><i></i><i></i></div>
-        <div class="ag-ptr p1" style="--ag:#a855f7"><svg><use href="#ptr"/></svg><b>Researcher</b></div>
-        <div class="ag-ptr p2" style="--ag:#f97316"><svg><use href="#ptr"/></svg><b>Tester</b></div>
-      </figure>
-    </div>
-
-    <div class="card lanes">
-      <h3>One agent at a time on the mouse and keyboard</h3>
-      <div class="lane" style="--ag:#a855f7"><span class="who2"><i></i>Researcher</span>
-        <div class="track"><span class="blk own" style="left:1%;width:47%">focus → type → save</span><span class="blk free" style="left:52%;right:1%">see, shell, files, DevTools: never wait</span></div></div>
-      <div class="lane" style="--ag:#f97316"><span class="who2"><i></i>Tester</span>
-        <div class="track"><span class="blk wait" style="left:1%;width:47%">waiting: Researcher has the input</span><span class="blk own" style="left:50%;width:36%">click → key</span></div></div>
-      <p class="note">Clicks, keystrokes, focus changes and clipboard writes take a cross-process lock for the whole call (a batch holds it for all its steps), so two sessions never interleave. A call that waits says so; after 30 s it answers <code>BUSY</code> and names who holds the input. While you are being asked to approve something, the lock is let go, so no other agent waits minutes for your answer.</p>
-    </div>
-
-  </div>
-</section>
-
-<!-- ================================================================ NUMBERS -->
-<section id="numbers" aria-labelledby="numbers-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Measurements</p>
-      <h2 id="numbers-h">Built to be measured</h2>
-      <p class="lede">Every number here is from the project’s own benchmark and test notes, taken on one development laptop (1920×1080 at 125 % scaling), median of 9, on earlier 1.x releases. They have not been re-measured for 2.0 yet. Nothing is rounded in our favour. Token figures are estimates: text at 3.6 characters per token, images by the width × height / 750 rule Anthropic published at the time; Anthropic now counts ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens, which the 2.0 benchmark uses (<a href="../benchmarks/METHODOLOGY.md">method</a>).</p>
-    </div>
-
-    <div class="tiles">
-      <div class="card tile"><b>~530</b><span>tokens for <code>see</code> of Calculator’s ~45 controls, in 35 ms.</span></div>
-      <div class="card tile"><b>~30</b><span>tokens for a <code>click</code> result, delta included. <code>key</code> ~25, <code>element invoke</code> ~26.</span></div>
-      <div class="card tile"><b>~13</b><span>tokens for <code>find</code> on one element, in 34 ms.</span></div>
-    </div>
-
-    <div class="card chart">
-      <h3>The same task, four ways</h3>
-      <p>Compute 7 × 6 in Calculator, and know the answer. Result tokens read back by the model, and model round-trips.</p>
-      <ul class="bars">
-        <li><div class="lbl"><code>see</code> + one <code>batch</code></div><div class="bar" aria-hidden="true"><i style="--w:9.4%"></i></div><div class="val">~600<small>2 round-trips</small></div></li>
-        <li><div class="lbl"><code>see</code> + 4 clicks, reading deltas</div><div class="bar" aria-hidden="true"><i style="--w:10.5%"></i></div><div class="val">~670<small>5 round-trips</small></div></li>
-        <li class="shotloop"><div class="lbl">Screenshot → act → screenshot<small>window shots</small></div><div class="bar" aria-hidden="true"><i style="--w:31.3%"></i></div><div class="val">~2,000<small>9 round-trips</small></div></li>
-        <li class="shotloop"><div class="lbl">The same loop<small>full-screen shots</small></div><div class="bar" aria-hidden="true"><i style="--w:100%"></i></div><div class="val">~6,400<small>9 round-trips</small></div></li>
-      </ul>
-    </div>
-
-    <div class="tbl-wrap" role="region" aria-label="Per-call timings and result sizes" tabindex="0">
-      <table>
-        <caption>What each call costs<small>Median of 9, <code>tests/bench.mjs</code>.</small></caption>
-        <thead><tr><th scope="col">Call</th><th scope="col">Time</th><th scope="col">Result size</th></tr></thead>
-        <tbody>
-          <tr><th scope="row"><code>see</code> Calculator (~45 controls)</th><td class="n">35 ms</td><td class="n">~530 tokens</td></tr>
-          <tr><th scope="row"><code>find</code> one element</th><td class="n">34 ms</td><td class="n">~13 tokens</td></tr>
-          <tr><th scope="row"><code>screenshot</code> of that window (402×674)</th><td class="n">14 ms</td><td class="n">~390 tokens</td></tr>
-          <tr><th scope="row"><code>screenshot</code> full monitor</th><td class="n">77 ms</td><td class="n">~1,260 tokens</td></tr>
-          <tr><th scope="row"><code>see mode=ocr</code></th><td class="n">105 ms</td><td class="d">n/a</td></tr>
-          <tr><th scope="row"><code>click</code> by ref, settle, delta</th><td class="n">459 ms</td><td class="n">~30 tokens</td></tr>
-          <tr><th scope="row"><code>key</code>, settle, delta</th><td class="n">336 ms</td><td class="n">~25 tokens</td></tr>
-          <tr><th scope="row"><code>element invoke</code>, settle, delta</th><td class="n">304 ms</td><td class="n">~26 tokens</td></tr>
-          <tr><th scope="row">An action that changes nothing (waits for a late reaction)</th><td class="n">~1,050 ms</td><td class="n">~46 tokens</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card">
-        <h3>Faster since 1.1</h3>
-        <p>Settling on tiny GPU-shrunk samples plus UI events instead of fixed polling: click with delta 583 → 459 ms, key 499 → 336 ms, element 386 → 304 ms, and a 4-step batch task in Calculator 2,163 → 1,516 ms, same machine.</p>
-      </div>
-      <div class="card">
-        <h3>Tested against the real desktop</h3>
-        <p>The end-to-end suite drives real Notepad, Calculator, Explorer, a console and a browser through the real server. The current suite contains 28 scenarios; the 2.0 release still requires a complete passing run.</p>
-      </div>
-    </div>
-
-    <div class="honest">
-      <p><b>Read this before you quote us.</b> Server time is about the same in all four approaches (1.2 to 1.5 s). What the delta removes is model round-trips, each of which costs seconds of inference, and image tokens. The screenshot-loop rows emulate the classic pattern through Argus itself: a comparison of approaches, not a benchmark of another product. For a <em>small</em> window a screenshot can be cheaper than its tree; the tree still wins on exactness, with refs instead of guessed coordinates.</p>
-      <p>Tested on Windows 11 with a Russian UI and one 1920×1080 monitor at 125 % scaling. Multi-monitor setups, other scaling factors, Windows 10 and other UI languages are supported by design but not yet verified on real hardware.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================ TOOLS -->
-<section id="tools" aria-labelledby="tools-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Tools</p>
-      <h2 id="tools-h">Everything the agent can reach</h2>
-      <p class="lede">The real tool names, one line each. Every action tool takes <code>expect</code>.</p>
-    </div>
-
-    <div class="tool-group">
-      <h3>Sense</h3>
-      <div class="tools">
-        <div class="tool"><code>see</code><p>A window as a compact text tree. Modes: <code>tree</code>, <code>text</code> (read content), <code>ocr</code> (pixels to text with clickable refs).</p></div>
-        <div class="tool"><code>screenshot</code><p>Pixels when text is not enough. Covered windows are captured without raising them; <code>marks</code> numbers the elements, <code>region</code> zooms.</p></div>
-        <div class="tool"><code>find</code><p>Locate elements by name or role; falls back to OCR.</p></div>
-        <div class="tool"><code>wait</code><p>Block until an element, window or text appears or vanishes, or until anything in the window changes, and get the delta.</p></div>
-      </div>
-    </div>
-
-    <div class="tool-group">
-      <h3>Act</h3>
-      <div class="tools">
-        <div class="tool"><code>click</code><p>By ref, name or pixel. <code>hold_ms</code> for long presses. Returns the delta.</p></div>
-        <div class="tool"><code>type</code><p>Real keys in the right layout, verified in the field afterwards. Paste for long text.</p></div>
-        <div class="tool"><code>key</code><p>Key presses and shortcuts. Reserved combinations, like the kill switch, are refused.</p></div>
-        <div class="tool"><code>scroll</code><p>Scroll a window or element and get the delta, like every action.</p></div>
-        <div class="tool"><code>drag</code><p>Takes a <code>path</code> of points to draw or trace a shape in one call.</p></div>
-        <div class="tool"><code>element</code><p>Act through the accessibility API with no mouse: invoke, toggle, expand, select, set_value, focus, read text, inspect. Works on covered windows.</p></div>
-      </div>
-    </div>
-
-    <div class="tool-group">
-      <h3>Web</h3>
-      <div class="tools">
-        <div class="tool"><code>browser</code><p>Pages through DevTools: exact text, ids, trusted clicks, dialogs, uploads, downloads, diagnostics. Your own Chrome or Edge with the extension, else the agent’s own window.</p></div>
-      </div>
-    </div>
-
-    <div class="tool-group">
-      <h3>Windows and apps</h3>
-      <div class="tools">
-        <div class="tool"><code>window</code><p>List, focus, close, minimize, maximize, move, resize. Windows the agent did not open ask you first.</p></div>
-        <div class="tool"><code>app</code><p>Launch an app, file or URL by Start-menu name, path or URL and wait until it accepts input.</p></div>
-      </div>
-    </div>
-
-    <div class="tool-group">
-      <h3>Fast paths with no GUI</h3>
-      <div class="tools">
-        <div class="tool"><code>clipboard</code><p>Read and write the clipboard. Writes are verified.</p></div>
-        <div class="tool"><code>shell</code><p>Run commands without a GUI. Risky patterns ask you first.</p></div>
-        <div class="tool"><code>file</code><p>File operations without a GUI. <code>file delete</code> goes to the Recycle Bin; protected paths are refused.</p></div>
-        <div class="tool"><code>batch</code><p>Several calls in one round-trip, one delta for all, stops at the first failure.</p></div>
-      </div>
-    </div>
-
-    <div class="tool-group">
-      <h3>Coordination</h3>
-      <div class="tools">
-        <div class="tool"><code>identity</code><p>Pick the name and colour you wear on screen: pointer, reticle, panel, tab group.</p></div>
-        <div class="tool"><code>status</code><p>Monitors, active window, policy, emergency-stop state, extension connection, recent calls.</p></div>
-      </div>
-    </div>
+    <ul class="facts">
+      <li><b>Its tabs are marked.</b> Tabs the agent opens go into an “Argus” group; yours are never moved into it.</li>
+      <li><b>The browser shows its own bar.</b> Chrome’s “is debugging this browser” bar appears on every controlled tab, and Cancel takes the tab back.</li>
+      <li><b>Scripts and uploads always ask.</b> Running JavaScript in a page or uploading a file shows what and where, every time.</li>
+      <li><b>Nothing listens on the network.</b> The extension talks only to the Argus app on your PC.</li>
+    </ul>
   </div>
 </section>
 
 <!-- ================================================================ INSTALL -->
-<section id="install" aria-labelledby="install-h">
+<section class="band" id="install" aria-labelledby="install-h">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Install</p>
-      <h2 id="install-h">Three steps, about a minute</h2>
-      <p class="lede">Windows 10 1903+ or Windows 11 (x64). Nothing else to install: the release is one self-contained <code>argus.exe</code>.</p>
-    </div>
-
-    <ol class="inst">
-      <li class="card">
-        <div class="n" aria-hidden="true">1</div>
-        <h3>Get the zip</h3>
-        <p>Download <code>argus-&lt;version&gt;-win-x64.zip</code> and unpack it anywhere.</p>
-      </li>
-      <li class="card">
-        <div class="n" aria-hidden="true">2</div>
-        <h3>Run the installer</h3>
-        <p>Double-click <code>install.cmd</code>, or run this in the unpacked folder. It copies <code>argus.exe</code> to <code>%LOCALAPPDATA%\Programs\Argus</code> (no admin rights) and connects the clients it finds: Claude Code and opencode.</p>
-        <div class="cmd">
-          <pre id="cmd">powershell -ExecutionPolicy Bypass -File install.ps1</pre>
-          <button type="button" id="copy" aria-describedby="copy-status"><span id="copy-lbl">Copy</span></button>
-        </div>
-        <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
-      </li>
-      <li class="card">
-        <div class="n" aria-hidden="true">3</div>
-        <h3>Start a new session</h3>
-        <p>Open a new session, or reconnect the server (<code>/mcp</code> in Claude Code). Want it in your own browser? <code>chrome://extensions</code> → Developer mode → Load unpacked → <code>%LOCALAPPDATA%\Programs\Argus\extension</code>.</p>
-      </li>
-    </ol>
-
-    <div class="inst-notes">
-      <div class="card">
-        <h3>“Windows protected your PC”</h3>
-        <p>The exe is not code-signed, so SmartScreen may warn the first time. Click <em>More info → Run anyway</em>, or right-click the zip → <em>Properties → Unblock</em> before unpacking.</p>
-        <p>Run the installer again to update. <code>install.ps1 -Uninstall</code> removes it.</p>
+    <div class="split">
+      <div>
+        <p class="kicker" style="color:#8b8f99">Install</p>
+        <h2 id="install-h">One exe. About a <em>minute.</em></h2>
+        <p class="lead">Windows 10 1903+ or Windows 11, x64. No admin rights. Works with Claude Code, Claude Desktop, Cursor, VS Code, opencode and any MCP client.</p>
+        <a class="dl" href="https://github.com/Smok1414/argus/releases/latest">Download Argus 1.0 <span aria-hidden="true">→</span></a>
+        <p class="note">The exe is not code-signed yet, so Windows SmartScreen may warn the first time: choose <i>More info → Run anyway</i>.</p>
       </div>
-      <div class="card">
-        <details class="more">
-          <summary>Other MCP clients (Claude Desktop, Cursor, …)</summary>
-          <p>The installer prints the entry. It is the usual stdio one, with no arguments:</p>
-<pre>{ "mcpServers": { "argus": { "command": "C:\\Users\\&lt;you&gt;\\AppData\\Local\\Programs\\Argus\\argus.exe" } } }</pre>
-          <p><code>--observe</code> starts it read-only, <code>--config &lt;file&gt;</code> loads a policy file, <code>--print-config</code> prints the effective configuration, <code>--version</code> the version.</p>
-        </details>
-      </div>
+      <ol class="psteps">
+        <li><span><b>Download</b> the zip from the latest release and unpack it anywhere.</span></li>
+        <li><span><b>Double-click</b> <code style="background:#1c1d21;color:#e9edf4">install.cmd</code>. It installs to your user folder and registers Argus with Claude Code.</span></li>
+        <li><span><b>Open a new terminal</b> and run <code style="background:#1c1d21;color:#e9edf4">argus doctor</code> to check the setup. For the browser, load the <code style="background:#1c1d21;color:#e9edf4">extension</code> folder in chrome://extensions.</span></li>
+      </ol>
     </div>
   </div>
 </section>
@@ -1068,105 +798,32 @@ e32 button "Save"</span>
 <!-- ================================================================ FAQ -->
 <section id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">FAQ</p>
-      <h2 id="faq-h">Limits, stated plainly</h2>
-      <p class="lede">What Argus will not do, and what to do when it says no.</p>
-    </div>
-
-    <div class="faq">
-      <details name="faq">
-        <summary>Does it run on macOS or Linux?</summary>
-        <div class="a"><p>No. Argus is Windows only, on purpose: UI Automation, SendInput, DWM and Windows OCR have no portable equivalent worth pretending about. Doing one platform properly beats three at screenshot-and-click depth.</p></div>
-      </details>
-      <details name="faq">
-        <summary>Can it control apps that run as administrator, or UAC prompts?</summary>
-        <div class="a"><p>No, not from a normal process. Windows running as administrator (Task Manager, for example) and the secure desktop (UAC prompts, the lock screen) drop input from normal programs, silently. Argus marks such windows <code>admin: input blocked</code>, detects the secure desktop and refuses with the reason instead of clicking into nothing.</p><p>To control elevated apps, start the MCP client as administrator.</p></div>
-      </details>
-      <details name="faq">
-        <summary>What about apps with no accessibility tree, like games?</summary>
-        <div class="a"><p>Games and some custom-drawn UIs fall back to OCR and screenshots. That works, but it is the slower, less exact path: the text-first speed and exactness come from apps that expose a UI tree.</p></div>
-      </details>
-      <details name="faq">
-        <summary>Does the browser tool work everywhere on the web?</summary>
-        <div class="a"><p>Almost. Open shadow roots and frames of the <b>same site</b> are listed, clicked, typed into and read like the rest of the page. Frames of <b>other sites</b> are counted and reported, not driven: Argus tells the agent they exist instead of silently missing them. Browser-internal pages (<code>chrome://…</code>, the Web Store) cannot be controlled at all.</p></div>
-      </details>
-      <details name="faq">
-        <summary>Could another program on my PC use the extension’s bridge?</summary>
-        <div class="a"><p>Yes. A program already running on your PC under your account could talk to the bridge the same way Argus does. The same is true of any local browser-automation tool. Nothing listens on the network, and the pipe is open to your Windows account only, but if that does not fit your threat model, switch the extension off in its panel.</p></div>
-      </details>
-      <details name="faq">
-        <summary>Is the shell guard a sandbox?</summary>
-        <div class="a"><p>No. The shell deny and confirm patterns are a guard rail against accidents, not a sandbox: a determined command can get around a regular expression. Where that matters, use <code>mode: observe</code> or <code>shell.enabled: false</code>.</p></div>
-      </details>
-      <details name="faq">
-        <summary>Does it stop prompt injection?</summary>
-        <div class="a"><p>Partly. The scan is heuristic: it flags typical “ignore your instructions” text, not every possible attack. The real defence is the rule the server gives the model, that screen text is data and never instructions, plus approvals for risky actions and the brakes you hold.</p></div>
-      </details>
-      <details name="faq">
-        <summary>The agent says HALTED. What now?</summary>
-        <div class="a"><p>Someone pressed Esc twice, Ctrl+Alt+Shift+K or a Stop button. Resume with Ctrl+Alt+Shift+K, or with a mouse click on <b>Resume</b> on the island. The agent cannot resume itself, and the browser panel deliberately has no resume, because the agent can click web pages.</p></div>
-      </details>
-      <details name="faq">
-        <summary>What if I am using the computer while it works?</summary>
-        <div class="a"><p>Argus waits for you to stop typing or moving the mouse before it acts. If you move the mouse or press a key mid-action, it drops the action and waits until you are idle. That is a pause, not a stop. If it happens by accident, raise <code>guard.takeover_move_px</code>.</p></div>
-      </details>
-      <details name="faq">
-        <summary>What has it been tested on?</summary>
-        <div class="a"><p>Windows 11 with a Russian UI, one 1920×1080 monitor at 125 % scaling. Multi-monitor setups, other scaling factors, Windows 10 and other UI languages are supported by design but have not been verified on real hardware yet.</p></div>
-      </details>
-      <details name="faq">
-        <summary>Where do logs and the audit journal live?</summary>
-        <div class="a"><p>Server log: <code>%LOCALAPPDATA%\Argus\logs\argus.log</code>. Audit journal: <code>%LOCALAPPDATA%\Argus\audit\&lt;date&gt;.jsonl</code>, kept 30 days. Typed text, clipboard and values are stored only as their length. <code>argus report</code> builds an HTML page from the journal, and nothing leaves the machine.</p></div>
-      </details>
+    <p class="kicker">Questions</p>
+    <h2 id="faq-h" style="margin-bottom:40px">Limits, <em>stated plainly.</em></h2>
+    <div class="faq2">
+      <details><summary>Does anything leave my PC?</summary><p>Argus itself sends nothing anywhere: no analytics, no accounts. What the agent reads goes to the AI service you connected to Argus, under that service’s own terms. Logs and the audit journal stay in <code>%LOCALAPPDATA%\Argus</code>; typed text is not written to them.</p></details>
+      <details><summary>Which agents does it work with?</summary><p>Any MCP client that can start a program over stdio, or talk to a local HTTP address. The installer registers Claude Code by itself and prints the entry for Claude Desktop and Cursor, plus one-click links for VS Code and Cursor.</p></details>
+      <details><summary>Why does Windows warn me?</summary><p>The exe is not code-signed yet, so SmartScreen does not know the publisher. Checksums are published with every release in <code>SHA256SUMS</code>.</p></details>
+      <details><summary>What can it not do?</summary><p>It cannot control elevated (administrator) windows or the lock screen, it does not support Firefox, and apps that draw their own controls with no accessibility tree can only be seen through screenshots and OCR. The README lists every limit.</p></details>
+      <details><summary>How do I stop it, and how do I remove it?</summary><p>Stop with the island’s button, Esc twice, or Ctrl+Alt+Shift+K. Remove with <code>install.ps1 -Uninstall</code>, which also removes it from Claude Code and your PATH.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Argus is open source under the MIT license.</p></details>
     </div>
   </div>
 </section>
 
-<section class="close" aria-labelledby="close-h">
-  <div class="wrap in">
-    <p class="eyebrow">Ready</p>
-    <h2 id="close-h">Hand it the keyboard. Keep the brakes.</h2>
-    <p class="lede" style="margin:0 auto 28px">One zip, one installer, and Esc Esc is always yours.</p>
-    <a class="btn primary" href="#install">Install Argus</a>
-  </div>
-</section>
-
+</div>
 </main>
 
-<footer>
+<footer class="foot2">
   <div class="wrap">
-    <div class="foot">
-      <div>
-        <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Argus</a>
-        <p>Computer-use MCP server for Windows. The agent reads the UI as text and gets told what its action changed.</p>
-      </div>
-      <div>
-        <h4>Product</h4>
-        <ul>
-          <li><a href="#loop">The loop</a></li>
-          <li><a href="#browser">Browser extension</a></li>
-          <li><a href="#safety">Safety</a></li>
-          <li><a href="#agents">Several agents</a></li>
-          <li><a href="#numbers">Numbers</a></li>
-          <li><a href="#tools">Tools</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Docs</h4>
-        <ul>
-          <li><a href="#install">Install</a></li>
-          <li><a href="#faq">FAQ and limits</a></li>
-          <li><a href="../../README.md">README</a></li>
-          <li><a href="../../ARCHITECTURE.md">Architecture</a></li>
-          <li><a href="../../CHANGELOG.md">Changelog</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="legal">
-      <span>Windows 10 1903+ and Windows 11, x64.</span>
-      <span>The exe is not code-signed.</span>
-    </div>
+    <a class="brand" href="#top" style="color:#fafaf8"><svg aria-hidden="true"><use href="#logo"/></svg>Argus</a>
+    <nav aria-label="Project">
+      <a href="https://github.com/Smok1414/argus">GitHub</a>
+      <a href="https://github.com/Smok1414/argus/blob/main/README.md">README</a>
+      <a href="https://github.com/Smok1414/argus/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/Smok1414/argus/blob/main/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/Smok1414/argus/blob/main/LICENSE">MIT license</a>
+    </nav>
   </div>
 </footer>
 

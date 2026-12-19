@@ -451,10 +451,9 @@ took and what came back, failures and emergency stops highlighted. Nothing leave
 - **Firefox is not supported** by the extension: Firefox does not implement Chrome's `debugger` API
   ([MDN](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Chrome_incompatibilities)), which the
   extension drives tabs with. Brave, Opera and Vivaldi share the Chrome registration but have not been tried.
-- Excel is driven through its accessibility tree like any app, not through COM;
-  [docs/excel-com-design.md](docs/excel-com-design.md) is the plan for a COM route.
+- Excel is driven through its accessibility tree like any app, not through COM.
 - Argus is not registered with Windows' own MCP registry (On-device Agent Registry, in preview): servers there run
-  contained, away from the person's desktop. See [docs/windows-native-mcp.md](docs/windows-native-mcp.md).
+  contained, away from the person's desktop.
 - Workflows are straight sequences (no conditions or loops), name windows and elements in the recording machine's UI
   language, and store shell commands as they were typed. Their real-desktop acceptance (`tests/workflow-replay.mjs`)
   has not been run on this build yet. See [docs/workflows.md](docs/workflows.md#limits).
