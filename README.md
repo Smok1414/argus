@@ -1,4 +1,28 @@
-# Argus — computer-use MCP server for Windows
+<p align="center"><img src="extension/icons/128.png" width="72" alt=""></p>
+<h1 align="center">Argus</h1>
+<p align="center"><b>Give your AI agent eyes and hands on Windows.</b><br>
+A computer-use MCP server that reads any window as text and tells the agent what every action changed.<br>
+No screenshot before and after every click.</p>
+
+<p align="center">
+<a href="https://github.com/Smok1414/argus/releases/latest"><img alt="Download" src="https://img.shields.io/badge/Download-Argus%201.0-2dd4bf?style=for-the-badge&labelColor=111110"></a>
+</p>
+<p align="center">
+<img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0f9f8c?labelColor=111110">
+<img alt="MCP" src="https://img.shields.io/badge/MCP-server-0f9f8c?labelColor=111110">
+<img alt="Single exe" src="https://img.shields.io/badge/one%20exe-no%20admin-0f9f8c?labelColor=111110">
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0f9f8c?labelColor=111110"></a>
+</p>
+
+<p align="center"><img src="docs/img/hero.png" alt="Argus: an agent clicks through a preferences form while a status island shows what it does and a side panel logs every step" width="860"></p>
+
+<table>
+<tr>
+<td width="33%" valign="top"><b>6–36× fewer tokens</b><br>The UI is read as a compact text tree with refs, and every action returns a delta. Measured against a screenshot loop on the same tasks (<a href="docs/benchmarks/METHODOLOGY.md">method</a>).</td>
+<td width="33%" valign="top"><b>You stay in control</b><br>A status island always shows what the agent does, Stop works from anyone, approvals need a physical click, and risky commands ask first.</td>
+<td width="33%" valign="top"><b>Your real browser</b><br>A side-panel extension lets the agent work in your Chrome or Edge with your signed-in sites, and shows a live timeline of every step.</td>
+</tr>
+</table>
 
 Argus gives an LLM agent eyes and hands on a Windows desktop: windows, mouse, keyboard, apps, browser,
 terminal, files. It is built around one idea:
@@ -21,7 +45,7 @@ OK click e31 checkbox "Subscribe to updates" at 412,517
 
 Requirements: Windows 10 1903+ or Windows 11 (x64). Nothing else — the release is one self-contained `argus.exe`.
 
-1. Obtain a release archive produced by `release.ps1` (`argus-<version>-win-x64.zip`) and unpack it anywhere.
+1. Download `argus-1.0.0-win-x64.zip` from the [latest release](https://github.com/Smok1414/argus/releases/latest) and unpack it anywhere.
 2. Double-click **`install.cmd`** (or run `powershell -ExecutionPolicy Bypass -File install.ps1`).
 
 The installer copies `argus.exe` to `%LOCALAPPDATA%\Programs\Argus` (no admin rights needed) and
