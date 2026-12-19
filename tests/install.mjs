@@ -31,7 +31,7 @@ try {
   const x = ps(['-Command', `Expand-Archive -LiteralPath '${zip.replaceAll("'", "''")}' -DestinationPath '${release.replaceAll("'", "''")}'`]);
   assert.equal(x.status, 0, x.stderr);
   const installer = path.join(release, 'install.ps1');
-  const install = (env) => ps(['-File', installer, '-NoBrowser', '-NoOpencode'], env);
+  const install = (env) => ps(['-File', installer, '-NoBrowser', '-NoOpencode', '-NoPath'], env);
 
   let r = install();
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -40,7 +40,7 @@ try {
   assert.match(version, /^argus \d+\.\d+\.\d+/);
   assert.ok(fs.existsSync(path.join(installDir, 'extension', 'manifest.json')), 'the extension is installed');
   assert.ok(fs.existsSync(path.join(installDir, 'docs', 'site', 'index.html')), 'the product guide is installed');
-  // The temp folder may be given in 8.3 form (USERNA~1): compare the long, real path case-insensitively.
+  // The temp folder may be given in 8.3 form (KOLMIS~1): compare the long, real path case-insensitively.
   assert.ok(calls().toLowerCase().includes(`mcp add argus --scope user -- ${fs.realpathSync.native(exe)}`.toLowerCase()), 'Claude Code registration: ' + calls());
   assert.deepEqual(leftovers(), []);
   console.log(`PASS fresh install (${version})`);
@@ -81,14 +81,14 @@ try {
   fs.mkdirSync(broken);
   fs.copyFileSync(installer, path.join(broken, 'install.ps1'));
   fs.writeFileSync(path.join(broken, 'argus.exe'), 'not an executable');
-  r = ps(['-File', path.join(broken, 'install.ps1'), '-NoBrowser', '-NoOpencode']);
+  r = ps(['-File', path.join(broken, 'install.ps1'), '-NoBrowser', '-NoOpencode', '-NoPath']);
   assert.notEqual(r.status, 0, 'a broken exe fails the installer');
   assert.match(r.stdout + r.stderr, /does not start/);
   assert.ok(fs.existsSync(marker) && fs.existsSync(exe), 'a broken release changes nothing');
   assert.deepEqual(leftovers(), []);
   console.log('PASS a broken release changes nothing');
 
-  r = ps(['-File', installer, '-Uninstall', '-NoBrowser', '-NoOpencode']);
+  r = ps(['-File', installer, '-Uninstall', '-NoBrowser', '-NoOpencode', '-NoPath']);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(!fs.existsSync(installDir), 'uninstall removes the installation');
   assert.ok(calls().includes('mcp remove argus --scope user'), 'uninstall removes the Claude Code registration');

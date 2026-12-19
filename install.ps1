@@ -6,6 +6,7 @@
     * Claude Code:  claude mcp add argus --scope user -- <exe>
     * opencode:     prints a local-server configuration to add manually
   Other clients: the script prints the JSON entry to paste.
+  The install folder is added to your user PATH, so `argus` works in a new terminal (-NoPath skips this).
   No administrator rights needed. Run it again to update; -Uninstall removes everything it added.
   The new files are staged next to the installation and swapped in only when complete; if anything fails
   before the swap finishes, the previous installation is put back.
@@ -19,6 +20,8 @@ param(
   [switch]$NoOpencode,
   # Do not register the Chrome/Edge native-messaging bridge (per-user registry) for this copy.
   [switch]$NoBrowser,
+  # Do not add the install folder to the user PATH (it is added so that `argus` works in a terminal).
+  [switch]$NoPath,
   [string]$Source = (Join-Path $PSScriptRoot 'argus.exe')
 )
 $ErrorActionPreference = 'Stop'
@@ -54,6 +57,11 @@ function Assert-SafePath([string]$Path, [string]$Parent, [switch]$Tree) {
 function Has($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
 function Quiet([scriptblock]$b) { try { & $b 2>&1 | Out-Null } catch { } }
 
+function Get-UserPath { [Environment]::GetEnvironmentVariable('Path', 'User') }
+function Set-UserPath([string]$value) { [Environment]::SetEnvironmentVariable('Path', $value, 'User') }  # also tells running Explorer, so new terminals see it
+function Split-PathList([string]$list) { @($list -split ';' | Where-Object { $_.Trim() }) }
+function Same-Dir([string]$a, [string]$b) { $a.Trim().TrimEnd('\') -ieq $b.Trim().TrimEnd('\') }
+
 function Stop-Running {
   # A connected client keeps argus.exe open; the file cannot be replaced while it runs.
   $running = Get-Process argus -ErrorAction SilentlyContinue | Where-Object { $_.Path -and ($_.Path -ieq $exe) }
@@ -68,6 +76,11 @@ if ($Uninstall) {
   $dir = Assert-SafePath $dir $programsDir -Tree
   if (-not $NoClaude -and (Has 'claude')) { Quiet { claude mcp remove argus --scope user }; Write-Host 'Removed from Claude Code.' }
   if (-not $NoOpencode -and (Has 'opencode')) { Write-Host 'opencode: remove the "argus" entry from your opencode config by hand (opencode has no remove command).' }
+  if (-not $NoPath) {
+    $entries = Split-PathList (Get-UserPath)
+    $kept = @($entries | Where-Object { -not (Same-Dir $_ $dir) })
+    if ($kept.Count -ne $entries.Count) { Set-UserPath ($kept -join ';'); Write-Host 'Removed from your PATH.' }
+  }
   Stop-Running
   if (-not $NoBrowser -and (Test-Path $exe)) { Quiet { & $exe --unregister-browser }; Write-Host 'Browser bridge unregistered.' }
   if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force; Write-Host "Deleted $dir" }
@@ -145,6 +158,14 @@ Write-Host "Installed $version -> $exe"
 if (-not $NoBrowser) {
   & $exe --register-browser | Out-Null
   if ($LASTEXITCODE -eq 0) { Write-Host 'Browser bridge registered.' } else { Write-Warning 'Browser bridge registration failed; run: argus.exe --register-browser' }
+}
+
+if (-not $NoPath) {
+  $entries = Split-PathList (Get-UserPath)
+  if (-not ($entries | Where-Object { Same-Dir $_ $dir })) {
+    Set-UserPath ((@($entries) + $dir) -join ';')
+    Write-Host "Added $dir to your PATH: open a new terminal and type  argus doctor"
+  }
 }
 
 $registered = @()

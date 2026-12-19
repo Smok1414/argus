@@ -39,7 +39,7 @@ Requirements: Windows 10 1903+ or Windows 11 (x64). Nothing else — the release
 1. Download `argus-1.0.0-win-x64.zip` from the [latest release](https://github.com/Smok1414/argus/releases/latest) and unpack it anywhere.
 2. Double-click **`install.cmd`** (or run `powershell -ExecutionPolicy Bypass -File install.ps1`).
 
-The installer copies `argus.exe` to `%LOCALAPPDATA%\Programs\Argus` (no admin rights needed) and
+The installer copies `argus.exe` to `%LOCALAPPDATA%\Programs\Argus` (no admin rights needed) and adds that folder to your user PATH (`-NoPath` skips it; open a new terminal and `argus doctor` works) and
 automatically registers it with **Claude Code** when `claude` is available
 (`claude mcp add argus --scope user -- <exe>`). When `opencode` is available, it prints a
 configuration entry for **opencode**;
