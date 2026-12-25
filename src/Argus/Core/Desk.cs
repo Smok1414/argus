@@ -33,6 +33,17 @@ public sealed class Target
     public string? Label;
 }
 
+/// <summary>How much an observed change says about whether the action did its job.</summary>
+public enum Effect
+{
+    /// <summary>Nothing changed.</summary>
+    None,
+    /// <summary>Only the pressed control answered: a highlight, focus, a spinner. The result may still be coming.</summary>
+    Reaction,
+    /// <summary>Something the agent can act on.</summary>
+    Result,
+}
+
 /// <summary>
 /// The desktop as the agent experiences it: observe (state), act, settle, and report what changed.
 /// This is where "every action verifies itself" lives.
@@ -272,7 +283,8 @@ public sealed class Desk
     /// After a fast settle found nothing: give a slow app (a dialog being built, a page loading) a fair chance to react
     /// before the agent is told "nothing changed" — otherwise it would repeat the action. True when something moved.
     /// </summary>
-    public bool WaitForLateChange(DeskState post, int maxMs, CancellationToken ct, IntPtr observationHwnd = default)
+    /// <param name="baseline">Pixels taken before <paramref name="post"/> was captured: a change that lands while the tree is being read counts too.</param>
+    public bool WaitForLateChange(DeskState post, int maxMs, CancellationToken ct, IntPtr observationHwnd = default, (IntPtr fg, Rectangle rect, int[] pixels) baseline = default)
     {
         if (observationHwnd != IntPtr.Zero && Native.GetForegroundWindow() != observationHwnd)
         {
@@ -281,8 +293,7 @@ public sealed class Desk
             ct.ThrowIfCancellationRequested();
             return true;
         }
-        var (fg, rect) = ForegroundArea();
-        var baseline = ScreenCap.SampleFast(rect);
+        var (fg, rect, pixels) = baseline.pixels != null ? baseline : Baseline();
         var sw = Stopwatch.StartNew();
         while (sw.ElapsedMilliseconds < maxMs)
         {
@@ -291,9 +302,59 @@ public sealed class Desk
             var (fgNow, rectNow) = ForegroundArea();
             if (fgNow != fg || rectNow != rect || fgNow != (post.Fg?.Hwnd ?? IntPtr.Zero)) return true;
             var cur = ScreenCap.SampleFast(rect);
-            if (cur.Length != baseline.Length || ScreenCap.DiffCount(baseline, cur) > 2) return true;
+            if (cur.Length != pixels.Length || ScreenCap.DiffCount(pixels, cur) > 2) return true;
         }
         return false;
+    }
+
+    public static (IntPtr fg, Rectangle rect, int[] pixels) Baseline()
+    {
+        var (fg, rect) = ForegroundArea();
+        return (fg, rect, ScreenCap.SampleFast(rect));
+    }
+
+    /// <summary>How long after the first look an action may still produce its result.</summary>
+    public const int LateMs = 700;
+
+    /// <summary>
+    /// Look at the desktop after an action and say what changed. A press that so far only made the control itself react (a
+    /// highlight, a spinner), or nothing at all, is watched for up to <see cref="LateMs"/> more: a list that fills in half
+    /// a second later belongs in this answer. Everything else is reported at once. Disposes the screenshots.
+    /// </summary>
+    /// <param name="awaitResult">Whether a bare reaction is worth waiting on: true for a press, false for a scroll or a stroke.</param>
+    public (string delta, DeskState post) Observe(DeskState pre, Func<DeskState> capture, bool noisy, bool awaitResult, int settleMs, CancellationToken ct, IntPtr observationHwnd = default, bool severalSteps = false)
+    {
+        DeskState? post = null;
+        try
+        {
+            var baseline = Baseline();
+            post = capture();
+            string delta = Delta(pre, post, noisy, out var effect, severalSteps);
+            var watch = Stopwatch.StartNew();
+            bool lastLook = false;
+            while (!lastLook && (effect == Effect.None || (effect == Effect.Reaction && awaitResult)))
+            {
+                int left = LateMs - (int)watch.ElapsedMilliseconds;
+                if (left <= 0) lastLook = true;
+                // In a moving window pixels say nothing: read the tree again instead of watching them.
+                else if (noisy) ct.WaitHandle.WaitOne(Math.Min(left, 250));
+                // Still nothing to see: one last look, for a change too small for the coarse samples.
+                else if (!WaitForLateChange(post, left, ct, observationHwnd, baseline)) lastLook = true;
+                else Settle(Math.Max(settleMs, 200), ct);
+                ct.ThrowIfCancellationRequested();
+                baseline = Baseline();
+                var next = capture();
+                post.Shot?.Dispose();
+                post = next;
+                delta = Delta(pre, post, noisy, out effect, severalSteps);
+            }
+            return (delta, post);
+        }
+        finally
+        {
+            pre.Shot?.Dispose(); pre.Shot = null;
+            if (post != null) { post.Shot?.Dispose(); post.Shot = null; }
+        }
     }
 
     // ---- rendering ---------------------------------------------------------
@@ -384,8 +445,12 @@ public sealed class Desk
     // ---- delta -------------------------------------------------------------
 
     /// <summary>What changed between two states, in the fewest words that let the agent verify its action.</summary>
-    public string Delta(DeskState pre, DeskState post, bool noisy = false)
+    public string Delta(DeskState pre, DeskState post, bool noisy = false) => Delta(pre, post, noisy, out _);
+
+    /// <summary>The same, plus how much the change says: see <see cref="Effect"/>.</summary>
+    public string Delta(DeskState pre, DeskState post, bool noisy, out Effect effect, bool severalSteps = false)
     {
+        effect = Effect.Result;
         var sb = new StringBuilder(1024);
         int max = Cfg.Tree.DeltaMaxLines;
 
@@ -416,10 +481,12 @@ public sealed class Desk
         {
             if (pre.Grid.Length == 0 || post.Grid.Length == 0 || pre.Grid.Length != post.Grid.Length)
             {
+                if (sb.Length == 0) effect = Effect.None;
                 sb.Append("Δ unable to compare UI tree or pixels\n");
                 return sb.ToString();
             }
             double frac = ScreenCap.DiffFraction(pre.Grid, post.Grid);
+            if (sb.Length == 0) effect = frac > 0.0005 ? Effect.Reaction : Effect.None;
             sb.Append(frac > 0.0005 ? $"Δ pixels changed: {frac:P1} of the window (no UI tree available: {post.TreeError ?? pre.TreeError})\n" + PixelTextDelta(pre, post)
                                     : sb.Length == 0 ? $"Δ nothing changed on screen (no UI tree available: {post.TreeError ?? pre.TreeError})\n" : "");
             return sb.ToString();
@@ -432,13 +499,14 @@ public sealed class Desk
 
         var added = new List<UiNode>();
         var changed = new List<(UiNode node, string what)>();
+        bool answered = sb.Length > 0; // a window or a title changed
         foreach (var t in post.Trees)
             foreach (var n in t.All)
             {
                 if (!Uia.IsSignificant(n)) continue;
                 if (!preK.TryGetValue(n.Key, out var old)) { added.Add(n); continue; }
                 var what = Diff(old, n);
-                if (what != null) changed.Add((n, what));
+                if (what != null) { changed.Add((n, what)); answered |= !IsReaction(old, n); }
             }
         var removed = new List<UiNode>();
         foreach (var t in pre.Trees)
@@ -458,7 +526,7 @@ public sealed class Desk
                 {
                     var old = q.Dequeue(); matchedOld.Add(old);
                     var what = Diff(old, n);
-                    if (what != null) changed.Add((n, what));
+                    if (what != null) { changed.Add((n, what)); answered |= !IsReaction(old, n); }
                 }
                 else stillAdded.Add(n);
             }
@@ -466,13 +534,20 @@ public sealed class Desk
             removed.RemoveAll(matchedOld.Contains);
         }
 
+        // After several steps an earlier one explains the changed values: only something new can answer the last press.
+        if (severalSteps) answered = sb.Length > 0;
+        // A progress bar that just appeared announces the result, and a list that was only emptied is about to be filled again.
+        answered |= added.Any(n => n.Role != Roles.ProgressBar);
+
         var focus = post.Focused;
         var preFocus = pre.Focused;
         if (focus != null && (preFocus == null || preFocus.Key != focus.Key) && Sig(focus) != (preFocus == null ? "" : Sig(preFocus)))
         {
             Uia.RefFor(focus);
             sb.Append("Δ focus → ").Append(focus.Describe()).Append('\n');
+            answered |= focus.Role is Roles.Edit or Roles.Document; // the caret is where the agent wanted it
         }
+        effect = answered ? Effect.Result : Effect.Reaction;
 
         int lines = 0, more = 0;
         foreach (var (n, what) in changed)
@@ -515,6 +590,7 @@ public sealed class Desk
         if (sb.Length == 0)
         {
             double frac = ScreenCap.DiffFraction(pre.Grid, post.Grid);
+            if (!noisy && frac <= 0.0008) effect = Effect.None;
             sb.Append(pre.Grid.Length == 0 || post.Grid.Length == 0 || pre.Grid.Length != post.Grid.Length
                 ? "Δ no UI-tree change (pixels unavailable for comparison)\n"
                 : noisy ? "Δ no UI-tree change (the window has continuous motion — video/animation — so a pixel count proves nothing; text that appeared is listed below, screenshot for the rest)\n" + PixelTextDelta(pre, post)
@@ -594,6 +670,14 @@ public sealed class Desk
     }
 
     private static string Sig(UiNode n) => $"{n.Role}|{n.Name}|{n.AutoId}";
+
+    /// <summary>
+    /// A control answering the press itself: a button that turns grey or says "Loading…", a tab or a tree item that is now
+    /// selected or open. What the press was for (the list, the page behind the tab) usually comes later. A checkbox that is
+    /// now checked or a field with a new value IS the result.
+    /// </summary>
+    private static bool IsReaction(UiNode a, UiNode b) =>
+        b.Role == Roles.ProgressBar || (a.Toggle == b.Toggle && a.Value == b.Value && b.Interactive);
 
     private static string? Diff(UiNode a, UiNode b)
     {

@@ -115,35 +115,32 @@ internal static class Kit
         if (!wantDelta) { desk.NoteActive(); desk.OwnNewSince(winsBefore); return res; }
 
         long tSettle = clock.ElapsedMilliseconds;
-        DeskState post;
-        try { post = desk.Capture(keepShot: true, observationHwnd: c.ObservationHwnd, previousWindows: winsBefore, previousTarget: pre?.Fg); }
-        catch { pre!.Shot?.Dispose(); throw; }
+        var target = pre!;
+        c.Before = target;
+        var (delta, post) = desk.Observe(target,
+            () => desk.Capture(keepShot: true, observationHwnd: c.ObservationHwnd, previousWindows: winsBefore, previousTarget: target.Fg),
+            noisy, AwaitsResult(c), settleMax, c.Ct, c.ObservationHwnd);
         long tPost = clock.ElapsedMilliseconds;
-        string delta;
-        try
-        {
-            delta = desk.Delta(pre!, post, noisy);
-            if (!noisy && (delta.Contains("NOTHING CHANGED", StringComparison.Ordinal) || delta.Contains("pixels unavailable for comparison", StringComparison.Ordinal)) && desk.WaitForLateChange(post, 700, c.Ct, c.ObservationHwnd))
-            {
-                // The app reacted late (a dialog under construction, a page loading): report that instead.
-                desk.Settle(settleMax, c.Ct);
-                post.Shot?.Dispose();
-                post = desk.Capture(keepShot: true, observationHwnd: c.ObservationHwnd, previousWindows: winsBefore, previousTarget: pre?.Fg);
-                delta = desk.Delta(pre!, post, noisy);
-            }
-        }
-        finally { pre!.Shot?.Dispose(); post.Shot?.Dispose(); pre.Shot = null; post.Shot = null; }
         // The delta compares coarse samples: a thin stroke on a canvas can vanish in them. The action's own close look wins.
         if (c.PixelEffect != null && (delta.Contains("NOTHING CHANGED", StringComparison.Ordinal) || delta.Contains("pixels unavailable for comparison", StringComparison.Ordinal)))
             delta = $"Δ {c.PixelEffect} (the UI tree is unchanged: custom-drawn content)\n";
         desk.NoteActive();
         desk.OwnNewSince(winsBefore);
         res.Text.Append(delta);
-        if (Timing) res.Text.Append($"[timing: observe-before {tPre} ms, act {tAct - tPre} ms, settle {tSettle - tAct} ms, observe-after {tPost - tSettle} ms, diff {clock.ElapsedMilliseconds - tPost} ms]\n");
+        if (Timing) res.Text.Append($"[timing: observe-before {tPre} ms, act {tAct - tPre} ms, settle {tSettle - tAct} ms, observe-after {tPost - tSettle} ms]\n");
         if (!stable && !noisy) res.Text.Append($"(screen was still changing after {ms} ms — loading or animation; use wait before trusting this state)\n");
         AppendObservation(c, res, post, observe);
         return res;
     }
+
+    /// <summary>A press has a result to wait for. Scrolling, dragging and plain typing are their own result.</summary>
+    public static bool AwaitsResult(ToolCtx c) => c.Tool switch
+    {
+        "click" or "element" => true,
+        "type" => c.Bool("submit"),
+        "key" => c.Str("keys") is { } keys && (keys.Contains("enter", StringComparison.OrdinalIgnoreCase) || keys.Contains("return", StringComparison.OrdinalIgnoreCase)),
+        _ => false,
+    };
 
     public static void AppendObservation(ToolCtx c, ToolResult res, DeskState post, string observe)
     {

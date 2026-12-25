@@ -48,6 +48,8 @@ public sealed class ToolCtx
     public Func<JsonElement, (bool? met, string detail)>? ExpectationProbe;
     internal readonly List<IDisposable> Resources = [];
     public DeskState? BatchPost;
+    /// <summary>The desktop just before the action, so expect can say when its condition already held.</summary>
+    public DeskState? Before;
     internal Func<string, (bool ok, string why)>? ConfirmImpl;
     /// <summary>This call holds the cross-process input lock (it is let go while the person is being asked).</summary>
     internal bool HoldsInputLock;

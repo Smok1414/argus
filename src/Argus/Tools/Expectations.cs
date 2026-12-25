@@ -66,6 +66,7 @@ internal static class Expectations
             if (last.met == true)
             {
                 r.Text.Append($"✓ expected {string.Join(" and ", conditions.Select(p => p.key + " " + Txt.Q(p.value, 60)))} — met together after {sw.ElapsedMilliseconds} ms\n");
+                if (HeldBefore(c, e)) r.Text.Append("  ! this was already true before the action, so it does not prove the action worked; expect something that only appears afterwards\n");
                 return r;
             }
             if (sw.ElapsedMilliseconds >= timeout) break;
@@ -73,6 +74,26 @@ internal static class Expectations
         }
         string wanted = string.Join(" and ", conditions.Select(p => p.key + " " + Txt.Q(p.value, 60)));
         return Fail(r, $"{wanted} — {(last.met == null ? "could not be checked" : "not true")} within {timeout} ms", last.detail);
+    }
+
+    /// <summary>Whether text / element / gone already held in the tree read just before the action (desktop only; unknown counts as no).</summary>
+    private static bool HeldBefore(ToolCtx c, JsonElement e)
+    {
+        if (c.Before is not { TreeError: null, Trees.Count: > 0 } before) return false;
+        bool any = false;
+        foreach (var p in e.EnumerateObject())
+        {
+            if (p.Name == "timeout_ms") continue;
+            if (p.Name is not ("text" or "element" or "gone")) return false; // a window that opened is its own proof
+            string value = p.Value.GetString()!;
+            if (Uia.TryParseRef(value, out _)) return false;
+            bool present = p.Name == "text"
+                ? before.Trees.Any(t => t.All.Any(n => !n.Password && (n.Name.Contains(value, StringComparison.OrdinalIgnoreCase) || n.Value.Contains(value, StringComparison.OrdinalIgnoreCase))))
+                : before.Trees.Any(t => Uia.Search(t, value).Count > 0);
+            if (present == (p.Name == "gone")) return false;
+            any = true;
+        }
+        return any;
     }
 
     private static ToolResult Fail(ToolResult r, string what, string detail)

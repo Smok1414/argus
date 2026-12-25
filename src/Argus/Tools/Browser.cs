@@ -222,7 +222,8 @@ internal static partial class BrowserTools
             }
             for (const e of r.querySelectorAll('input,textarea,select')) fields.push(e);
           }
-          return JSON.stringify({ u: location.href, t: document.title, r: document.readyState, x: texts.join('\n'),
+          return JSON.stringify({ u: location.href, t: document.title, r: document.readyState,
+            b: rs.reduce((n, r) => n + [...r.querySelectorAll('[aria-busy="true"],[role="progressbar"],progress')].filter(e => { const q = e.getBoundingClientRect(); return q.width > 1 && q.height > 1; }).length, 0), x: texts.join('\n'),
             f: fields.filter(e => { const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 && e.type !== 'hidden'; }).map(e => {
               const name = (e.labels && e.labels[0] ? e.labels[0].innerText : '') || e.getAttribute('aria-label') || e.placeholder || e.name || e.id || e.type;
               const v = e.type === 'password' ? '****' : (e.type === 'checkbox' || e.type === 'radio') ? (e.checked ? 'checked' : 'unchecked') : e.tagName === 'SELECT' ? (e.options[e.selectedIndex] ? e.options[e.selectedIndex].text.trim() : '') : e.value;
@@ -253,19 +254,19 @@ internal static partial class BrowserTools
 
     // ---- page state + delta --------------------------------------------------------------------
 
-    private sealed record PageState(string Url, string Title, string Ready, string[] Lines, int Length, string[] Fields);
+    private sealed record PageState(string Url, string Title, string Ready, string[] Lines, int Length, string[] Fields, int Busy);
 
-    private static readonly PageState Empty = new("", "", "", [], 0, []);
+    private static readonly PageState Empty = new("", "", "", [], 0, [], 0);
 
     private static PageState State(CdpTarget t)
     {
         using var doc = JsonDocument.Parse(t.EvalString(Script(StateJs)));
         var r = doc.RootElement;
         string text = r.GetProperty("x").GetString() ?? "";
-        var lines = text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToArray();
+        var lines = text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
         string[] fields = r.TryGetProperty("f", out var f) && f.ValueKind == JsonValueKind.Array
             ? f.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>();
-        return new PageState(r.GetProperty("u").GetString() ?? "", r.GetProperty("t").GetString() ?? "", r.GetProperty("r").GetString() ?? "", lines, text.Length, fields);
+        return new PageState(r.GetProperty("u").GetString() ?? "", r.GetProperty("t").GetString() ?? "", r.GetProperty("r").GetString() ?? "", lines, text.Length, fields, r.TryGetProperty("b", out var busy) ? busy.GetInt32() : 0);
     }
 
     /// <summary>What a person would notice: address, title, text size and the field values.</summary>
@@ -275,9 +276,10 @@ internal static partial class BrowserTools
     /// <summary>
     /// After an action: wait for the page to settle. If it changes, wait until it is quiet. If it does not change at all,
     /// give it 0.9 s to react, then say so — a slow page is then the caller's business (wait until=change / text).
-    /// Tolerates the document being replaced by a navigation.
+    /// Tolerates the document being replaced by a navigation. After a press (<paramref name="awaitResult"/>) a line or two of
+    /// new text is given the same 0.9 s, and a page that shows it is loading up to 2.5 s: "Loading…" is not the result.
     /// </summary>
-    private static PageState Settle(CdpTarget t, PageState before, int timeoutMs, CancellationToken ct)
+    private static PageState Settle(CdpTarget t, PageState before, int timeoutMs, CancellationToken ct, bool awaitResult = false)
     {
         var sw = Stopwatch.StartNew();
         Thread.Sleep(120);
@@ -298,7 +300,11 @@ internal static partial class BrowserTools
                 moved = true; stable = 0; Thread.Sleep(150); continue;
             }
             if (!moved && Signature(now) != Signature(before)) moved = true;
-            if (moved && last != null && now.Ready == "complete" && Signature(now) == Signature(last)) { if (++stable >= 1) return now; }
+            if (moved && last != null && now.Ready == "complete" && Signature(now) == Signature(last))
+            {
+                stable++;
+                if (!awaitResult || sw.ElapsedMilliseconds >= Math.Min(timeoutMs, Loading(before, now) ? 2500 : BareReaction(before, now) ? patience : 0)) return now;
+            }
             else stable = 0;
             if (!moved && sw.ElapsedMilliseconds >= Math.Min(patience, timeoutMs)) return now;
             last = now;
@@ -306,6 +312,23 @@ internal static partial class BrowserTools
         }
         return last ?? before;
     }
+
+    /// <summary>Lines of <paramref name="now"/> that are new, counting repeats: a second identical row is a new row.</summary>
+    private static List<string> NewLines(string[] before, string[] now)
+    {
+        var left = before.GroupBy(l => l).ToDictionary(g => g.Key, g => g.Count());
+        var fresh = new List<string>();
+        foreach (var l in now)
+            if (left.TryGetValue(l, out int n) && n > 0) left[l] = n - 1; else fresh.Add(l);
+        return fresh;
+    }
+
+    /// <summary>The page says it is working: a new busy marker, or hardly anything new except an ellipsis ("Loading…", often on one line with its neighbours).</summary>
+    private static bool Loading(PageState before, PageState now) => now.Busy > before.Busy ||
+        (BareReaction(before, now) && NewLines(before.Lines, now.Lines).Any(l => l.Length <= 200 && (l.Contains('…') || l.Contains("...", StringComparison.Ordinal))));
+
+    /// <summary>The same page with at most two new lines: the button's new label or a status, possibly with more on the way.</summary>
+    private static bool BareReaction(PageState before, PageState now) => before.Url == now.Url && before.Title == now.Title && NewLines(before.Lines, now.Lines).Count <= 2;
 
     /// <summary>A page read fails while its document is replaced; every other error is real and must surface.</summary>
     private static bool TransientStateError(ToolError e) =>
@@ -318,10 +341,8 @@ internal static partial class BrowserTools
         var sb = new StringBuilder();
         if (a.Url != b.Url) sb.Append($"Δ navigated to {b.Url} — {Txt.Q(b.Title, 80)}\n");
         else if (a.Title != b.Title) sb.Append($"Δ title: {Txt.Q(a.Title, 50)} → {Txt.Q(b.Title, 50)}\n");
-        var before = a.Lines.ToHashSet();
-        var after = b.Lines.ToHashSet();
-        var added = b.Lines.Where(l => !before.Contains(l)).ToList();
-        int gone = a.Lines.Count(l => !after.Contains(l));
+        var added = NewLines(a.Lines, b.Lines);
+        int gone = NewLines(b.Lines, a.Lines).Count;
         if (a.Url != b.Url)
         {
             // A new page: its opening lines say more than a diff against the old one.
@@ -337,6 +358,7 @@ internal static partial class BrowserTools
         // Field values are not part of the text: a typed or selected value must show up on its own line.
         var fieldsBefore = a.Fields.ToHashSet();
         foreach (var f in b.Fields.Where(f => !fieldsBefore.Contains(f)).Take(8)) sb.Append("~ field ").Append(Txt.Clip(f, 120)).Append('\n');
+        if (Loading(a, b)) sb.Append("(the page still shows that it is loading — use wait until=change or until=text before trusting this state)\n");
         if (sb.Length == 0) sb.Append("Δ NOTHING CHANGED on the page: address, title, text and fields are the same 0.9 s after the action. If the page reacts later, use wait until=change or until=text\n");
         var warn = desk.Guard.ScanForInjection(string.Join("\n", (a.Url != b.Url ? b.Lines : added.ToArray()).Take(200)));
         if (warn != null) sb.Append(warn.Replace("on-screen text", "page text")).Append('\n');
@@ -1000,7 +1022,7 @@ internal static partial class BrowserTools
                 int max = Math.Clamp(c.Int("max", 12_000), 200, 200_000);
                 int offset = Math.Clamp(c.Int("offset", 0), 0, int.MaxValue);
                 var st = State(t);
-                string text = Txt.Visible(string.Join("\n", st.Lines));
+                string text = Txt.Visible(string.Join("\n", st.Lines.Distinct()));
                 string shown;
                 if (offset > 0)
                 {
@@ -1327,7 +1349,7 @@ internal static partial class BrowserTools
         catch (PageDialogException) { /* the action opened a dialog: reported below */ }
         if (t.PendingDialog == null)
         {
-            var post = Settle(t, pre, timeout, c.Ct);
+            var post = Settle(t, pre, timeout, c.Ct, awaitResult: action is "click" or "key" or "select" || c.Bool("submit"));
             CheckLanded(desk, post.Url);
             if (t.PendingDialog == null)
             {
