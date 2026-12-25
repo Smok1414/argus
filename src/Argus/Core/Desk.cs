@@ -43,7 +43,10 @@ public sealed class Desk
     /// <summary>The agent's name and colour, as the person sees them (pointer, reticle, panel, tab group).</summary>
     public readonly Identity Identity;
     public readonly WinMgr Wins = new();
-    public readonly Uia Uia;
+    // Created on first use, so a client can connect and list the tools before UI Automation is touched.
+    // Built on a pool thread: the COM object must live in the MTA whichever thread asks first.
+    private readonly Lazy<Uia> _uia;
+    public Uia Uia => _uia.Value;
     public readonly ScreenCap Cap = new();
     public readonly InputDriver Input = new();
     public readonly IGuard Guard;
@@ -118,7 +121,7 @@ public sealed class Desk
         Cfg = cfg;
         Identity = new Identity(cfg.Overlay.AgentName, cfg.Overlay.AgentColor);
         Guard = guard;
-        Uia = new Uia(cfg.Tree.TimeoutMs);
+        _uia = new Lazy<Uia>(() => Task.Run(() => new Uia(cfg.Tree.TimeoutMs)).GetAwaiter().GetResult());
         guard.HaltRequested += Input.ReleaseAll;
         InputDriver.HumanTookOver = () => guard.HumanTookOver;
     }
