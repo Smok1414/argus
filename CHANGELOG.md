@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Built, not yet tested on a desktop.
+
+- `key action=down|up` and `click state=down|up` keep keys and mouse buttons held between calls. They are released after
+  `timeout_ms` (default 10 s, at most 60 s), on any error and on stop. Held keys count in the reserved-shortcut checks.
+- `click button=none dx= dy=` moves the pointer relatively.
+- `element action=selection` reads the selected text; `select_text` selects a substring without the mouse.
+- `clipboard get_image` / `set_image` read and write pictures.
+- New tool `audio`: records what the computer plays (never the microphone) to a WAV file, after the person approves.
+- `browser action=handoff` gives a tab to the person (sign-in, CAPTCHA, 2FA) and waits until they confirm.
+
 ## 1.0.0 — first public release
 
 - **New look: a black status island and a warm paper panel.** The status capsule in the bottom-right corner is now a

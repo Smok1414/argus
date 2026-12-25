@@ -44,6 +44,7 @@ internal static class SessionSetup
         SystemTools.Register(server);
         BrowserTools.Register(server);
         Tables.Register(server);
+        Audio.Register(server);
         RegisterTestHooks(server, guard);
         return server;
     }

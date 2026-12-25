@@ -59,11 +59,12 @@ public static class KeyMap
         return vks;
     }
 
-    public static string Canonical(string combo)
+    public static string Canonical(string combo) => CanonicalVks(ParseCombo(combo));
+
+    public static string CanonicalVks(ushort[] vks)
     {
-        var vks = ParseCombo(combo);
         static string N(ushort v) => v switch { 0x11 or 0xA2 or 0xA3 => "ctrl", 0x10 or 0xA0 or 0xA1 => "shift", 0x12 or 0xA4 or 0xA5 => "alt", 0x5B or 0x5C => "win", 0x2E => "delete", _ => "vk" + v };
-        return string.Join("+", vks.Select(N).OrderBy(s => s, StringComparer.Ordinal));
+        return string.Join("+", vks.Select(N).Distinct().OrderBy(s => s, StringComparer.Ordinal));
     }
 
     public static bool TryParseHotkey(string combo, out uint mods, out uint vk)
@@ -94,6 +95,49 @@ public sealed class InputDriver
     private readonly HashSet<ushort> _heldKeys = [];
     private readonly HashSet<string> _heldButtons = [];
     private readonly object _gate = new();
+    // Keys and buttons the agent asked to keep down between calls, released by a timer if it never lets go.
+    private readonly HashSet<ushort> _latchedKeys = [];
+    private readonly HashSet<string> _latchedButtons = [];
+    private System.Threading.Timer? _latchTimer;
+
+    public ushort[] LatchedKeys { get { lock (_gate) return [.. _latchedKeys]; } }
+    public string[] LatchedButtons { get { lock (_gate) return [.. _latchedButtons]; } }
+
+    public void Latch(ushort[] keys, string? button, int timeoutMs)
+    {
+        lock (_gate)
+        {
+            _latchTimer?.Dispose();
+            _latchTimer = new System.Threading.Timer(_ => Unlatch(null, null), null, timeoutMs, System.Threading.Timeout.Infinite);
+        }
+        foreach (var k in keys) { lock (_gate) _latchedKeys.Add(k); KeyDown(k); Thread.Sleep(8); }
+        if (button != null) { lock (_gate) _latchedButtons.Add(button); ButtonDown(button); }
+    }
+
+    /// <summary>Release latched input: the given keys/button, or everything latched when both are null.</summary>
+    public void Unlatch(ushort[]? keys, string? button)
+    {
+        bool all = keys == null && button == null;
+        foreach (var k in all ? LatchedKeys : keys ?? [])
+        {
+            try { KeyUp(k); } catch (ToolError) { }
+            lock (_gate) _latchedKeys.Remove(k);
+        }
+        foreach (var b in all ? LatchedButtons : button != null ? [button] : [])
+        {
+            try { ButtonUp(b); } catch (ToolError) { }
+            lock (_gate) _latchedButtons.Remove(b);
+        }
+        lock (_gate) if (_latchedKeys.Count == 0 && _latchedButtons.Count == 0) { _latchTimer?.Dispose(); _latchTimer = null; }
+    }
+
+    /// <summary>Raw relative motion (games, 3D viewports). Windows pointer acceleration applies.</summary>
+    public void MoveBy(int dx, int dy)
+    {
+        var mi = new INPUT { type = INPUT_MOUSE };
+        mi.u.mi.dx = dx; mi.u.mi.dy = dy; mi.u.mi.dwFlags = MOUSEEVENTF_MOVE;
+        Send(mi);
+    }
 
     /// <summary>Set by the guard: true when the person touched the mouse or keyboard after the current action began.</summary>
     public static Func<bool>? HumanTookOver;
@@ -497,7 +541,7 @@ public sealed class InputDriver
     public void ReleaseAll()
     {
         ushort[] keys; string[] buttons;
-        lock (_gate) { keys = [.. _heldKeys]; buttons = [.. _heldButtons]; _heldKeys.Clear(); _heldButtons.Clear(); }
+        lock (_gate) { keys = [.. _heldKeys]; buttons = [.. _heldButtons]; _heldKeys.Clear(); _heldButtons.Clear(); _latchedKeys.Clear(); _latchedButtons.Clear(); _latchTimer?.Dispose(); _latchTimer = null; }
         foreach (var k in keys) { try { SendRaw(KeyEvent(k, true)); } catch { } }
         foreach (var b in buttons)
         {

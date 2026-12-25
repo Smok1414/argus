@@ -29,10 +29,10 @@ public static class InputLock
         string? action = args.ValueKind == JsonValueKind.Object && args.TryGetProperty("action", out var a) && a.ValueKind == JsonValueKind.String ? a.GetString() : null;
         return tool switch
         {
-            "clipboard" => action == "set",
+            "clipboard" => action is "set" or "set_image",
             "window" => action != "list",
-            "browser" => action is "open" or "close" or "activate", // bringing a tab to the front changes the foreground window; page input is separately locked by tab
-            "element" => action is not ("text" or "info"),         // reading properties uses no input; patterns can raise or focus windows
+            "browser" => action is "open" or "close" or "activate" or "handoff", // bringing a tab to the front changes the foreground window; page input is separately locked by tab
+            "element" => action is not ("text" or "info" or "selection"),         // reading properties uses no input; patterns can raise or focus windows
             "app" => action is null or "launch",                    // list and running only read
             "shell" => true,                                        // a command can start programs that take the foreground or send keys
             "batch" => BatchNeeds(args),

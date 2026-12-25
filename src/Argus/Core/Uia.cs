@@ -638,6 +638,35 @@ public sealed class Uia
         catch { return null; }
     }
 
+    /// <summary>The text currently selected inside an element.</summary>
+    public string Selection(UiNode n, int maxChars)
+    {
+        if (n.Password) return "(password field: content is not readable)";
+        var tp = Pattern<IUIAutomationTextPattern>(n, 10014, "text selection");
+        try
+        {
+            var ranges = tp.GetSelection();
+            var sb = new StringBuilder();
+            for (int i = 0; ranges != null && i < ranges.Length && sb.Length < maxChars; i++) sb.Append(ranges.GetElement(i).GetText(maxChars - sb.Length));
+            return sb.ToString();
+        }
+        catch (Exception ex) { throw Gone(n, ex); }
+    }
+
+    /// <summary>Select the first occurrence of a substring through accessibility, without the mouse.</summary>
+    public void SelectText(UiNode n, string text)
+    {
+        if (n.Password) throw new ToolError("A password field's text cannot be selected.");
+        var tp = Pattern<IUIAutomationTextPattern>(n, 10014, "text selection");
+        try
+        {
+            var range = tp.DocumentRange.FindText(text, 0, 0) ?? throw new ToolError($"The text {Txt.Q(text, 60)} is not in this element (exact, case-sensitive).");
+            range.Select();
+        }
+        catch (ToolError) { throw; }
+        catch (Exception ex) { throw Gone(n, ex); }
+    }
+
     // ---- patterns ----------------------------------------------------------
 
     private static T Pattern<T>(UiNode n, int patternId, string what) where T : class

@@ -12,12 +12,17 @@ internal static class Actions
             "Click an element (by ref or name) or a point. A plain left click on a control (button, menu item, tab, checkbox, radio button, list or tree item, link) is pressed through accessibility by default (method=auto): " +
             "no mouse movement and no focus change, so the person's foreground window is left alone and the target window can stay in the background. " +
             "Points, OCR hits, web pages in browsers, text fields and every other kind of click (double, right, middle, modifiers, hold_ms) use the real mouse: the window is raised if needed, the element is scrolled into view, and the click is refused if another window covers the spot. " +
-            "The result says which route was used. Returns what changed (new windows, focus, values) — read it instead of taking a screenshot. button=none just hovers.",
+            "The result says which route was used. Returns what changed (new windows, focus, values) — read it instead of taking a screenshot. button=none just hovers, or with dx/dy moves the pointer relative to where it is. " +
+            "state=down presses the button and keeps it down (look, move with button=none, then state=up); it is released by itself after timeout_ms or on any error.",
             S.Obj(null,
                 S.Target(), S.X, S.Y, S.Shot, S.Window,
                 ("button", S.Enum("Mouse button (default left); none = hover only.", "left", "right", "middle", "none")),
                 ("count", S.Int("1 = click (default), 2 = double-click, 3 = triple-click.")),
                 ("hold_ms", S.Int("Keep the button pressed this long before releasing (long-press menus, charging a jump in a game). Default 0.")),
+                ("state", S.Enum("down = press and keep the button down; up = release it (with a target: move there first). Omit for a normal click.", "down", "up")),
+                ("dx", S.Int("With button=none: move this many pixels right (negative = left) from the current position.")),
+                ("dy", S.Int("With button=none: move this many pixels down (negative = up).")),
+                ("timeout_ms", S.Int("state=down: release by itself after this long (default 10000, max 60000).")),
                 ("modifiers", S.Str("Keys held during the click, e.g. \"ctrl\" or \"ctrl+shift\".")),
                 ("method", S.Enum("auto (default): a plain single left click on a button, menu item, link, tab, checkbox, radio button or list/tree item is pressed through accessibility (no mouse, no focus change, works in a background window); anything else, including web content in browsers, text fields, points and OCR hits, uses the real mouse. mouse: always the real mouse (raises the window, needs the spot to be visible). uia: force the accessibility route; fails when the element has nothing to press or the click is not a plain single left click.", "auto", "mouse", "uia")),
                 S.Observe, S.Expect),
@@ -40,7 +45,9 @@ internal static class Actions
         s.Register(new ToolDef("key", "Press keys",
             "Press a key or shortcut: \"enter\", \"ctrl+s\", \"alt+f4\", \"win+r\", \"shift+tab\". Several in a row: \"ctrl+a delete\" (space-separated). " +
             "Shortcuts are usually faster and more reliable than clicking through menus.",
-            S.Obj(["keys"],
+            S.Obj(null,
+                ("action", S.Enum("press (default); down = hold the keys until up, an error or timeout_ms; up = release (no keys: everything held).", "press", "down", "up")),
+                ("timeout_ms", S.Int("action=down: release by itself after this long (default 10000, max 60000).")),
                 ("keys", S.Str("Key or chord, or a space-separated sequence of them. Names: ctrl shift alt win enter esc tab space backspace delete home end pageup pagedown up down left right f1-f24 a-z 0-9.")),
                 ("repeat", S.Int("Press the whole sequence this many times (default 1).")),
                 ("interval_ms", S.Int("Pause between presses (default 40 within a sequence, 120 between repeats) — apps drop presses that come too fast.")),
@@ -77,11 +84,11 @@ internal static class Actions
         s.Register(new ToolDef("element", "Element action (no mouse)",
             "Act on an element through the accessibility API — no mouse, no focus stealing, works on covered or background windows and is immune to layout shifts. " +
             "invoke = press; toggle; expand / collapse; select; set_value (text fields, sliders, combo boxes); focus; scroll_into_view. " +
-            "Read-only: text = full text content; info = every property, bounds and supported actions.",
+            "select_text = select the substring given in value. Read-only: selection = the selected text; text = full text content; info = every property, bounds and supported actions.",
             S.Obj(["action", "target"],
-                ("action", S.Enum("What to do.", "invoke", "toggle", "expand", "collapse", "select", "set_value", "focus", "scroll_into_view", "text", "info")),
+                ("action", S.Enum("What to do.", "invoke", "toggle", "expand", "collapse", "select", "set_value", "focus", "scroll_into_view", "select_text", "selection", "text", "info")),
                 S.Target(), S.Window,
-                ("value", S.Str("New value for set_value.")),
+                ("value", S.Str("New value for set_value; the substring for select_text.")),
                 ("max_chars", S.Int("For text: maximum characters (default 8000).")),
                 S.Observe, S.Expect),
             ReadOnly: false, Destructive: true, Element));
@@ -240,10 +247,29 @@ internal static class Actions
         if (method is not ("auto" or "mouse" or "uia")) throw new ToolError($"Unknown method \"{method}\". Use auto, mouse or uia.");
         int count = Math.Clamp(c.Int("count", 1), 1, 3);
         int hold = Math.Clamp(c.Int("hold_ms", 0), 0, 30_000);
+        string state = c.Str("state", "");
+        if (state is not ("" or "down" or "up")) throw new ToolError($"Unknown state \"{state}\". Use down or up.");
+        bool relative = c.Has("dx") || c.Has("dy");
+        if (relative && button != "none") throw new ToolError("dx/dy move the pointer and need button=none.");
+        if (state != "" && button == "none") throw new ToolError("state needs a real button: left, right or middle.");
+        if (relative || (state == "up" && !c.Has("target") && !c.Has("x")))
+        {
+            // No target: act where the pointer is, in the window the agent last looked at.
+            var fg = c.InBatch ? desk.Wins.Foreground() : desk.RequireExpectedForeground("move or release the mouse in");
+            if (fg != null) { Kit.ObserveTarget(c, fg.Hwnd); desk.Cfg.CheckApp(fg.Process, fg.Title); desk.RequireInputAllowed(fg); Kit.ConfirmApp(c, fg.Hwnd, "use the mouse"); }
+            if (relative)
+            {
+                int dx = Math.Clamp(c.Int("dx", 0), -32768, 32767), dy = Math.Clamp(c.Int("dy", 0), -32768, 32767);
+                desk.Input.MoveBy(dx, dy);
+                return $"moved the pointer by {dx},{dy}";
+            }
+            desk.Input.Unlatch(null, button);
+            return $"released {button} button";
+        }
         var t = ResolveTarget(c);
         // The route is decided here, before anything is done, and only one of the two ever runs: if the accessibility call
         // fails the click may already have happened, so it is never repeated with the mouse behind the caller's back.
-        bool plain = count == 1 && button == "left" && hold == 0 && string.IsNullOrEmpty(c.Str("modifiers")) && !c.Has("x") && !c.Has("y");
+        bool plain = count == 1 && button == "left" && hold == 0 && state == "" && string.IsNullOrEmpty(c.Str("modifiers")) && !c.Has("x") && !c.Has("y");
         var plan = method == "mouse" ? null : PlanUia(c, t, plain, forced: method == "uia");
         Kit.ConfirmApp(c, t.Hwnd, $"click {t.Desc}");
         if (t.Node != null && LooksLikeClose(t.Node) && Native.IsWindow(t.Node.Hwnd)) Kit.GuardForeign(c, desk.Wins.Info(t.Node.Hwnd), "click the close button of");
@@ -253,10 +279,26 @@ internal static class Actions
         ov?.Aim(t.Point, t.Label);
         if (button == "none")
         {
-            desk.Input.MoveTo(t.Point.X, t.Point.Y);
+            // Dragging apps only follow a pointer that actually travels.
+            if (desk.Input.LatchedButtons.Length > 0) desk.Input.GlideTo(t.Point.X, t.Point.Y, 250, c.Ct);
+            else desk.Input.MoveTo(t.Point.X, t.Point.Y);
             return WithNote(t, $"hover {t.Desc} at {t.Point.X},{t.Point.Y}");
         }
+        if (state == "up")
+        {
+            desk.Input.GlideTo(t.Point.X, t.Point.Y, 250, c.Ct);
+            desk.Input.Unlatch(null, button);
+            return WithNote(t, $"released {button} button on {t.Desc} at {t.Point.X},{t.Point.Y}");
+        }
         ushort[] mods = c.Str("modifiers") is { Length: > 0 } m ? KeyMap.ParseCombo(m) : [];
+        if (state == "down")
+        {
+            if (mods.Length > 0) throw new ToolError("Hold modifiers with key(action=down) before pressing the button.");
+            desk.Input.MoveTo(t.Point.X, t.Point.Y);
+            Thread.Sleep(25);
+            desk.Input.Latch([], button, Math.Clamp(c.Int("timeout_ms", 10_000), 500, 60_000));
+            return WithNote(t, $"holding {button} button down on {t.Desc} at {t.Point.X},{t.Point.Y}");
+        }
         try
         {
             foreach (var k in mods) { desk.Input.KeyDown(k); Thread.Sleep(8); }
@@ -286,6 +328,8 @@ internal static class Actions
     {
         var desk = c.Desk;
         string text = c.Need("text");
+        // Held modifiers would turn the text into shortcuts.
+        desk.Input.Unlatch(null, null);
         string method = c.Str("method", "auto");
         var t = ResolveTarget(c, optional: true);
         bool hasTarget = t.Hwnd != IntPtr.Zero || t.Node != null;
@@ -437,6 +481,14 @@ internal static class Actions
     private static ToolResult Key(ToolCtx c) => Kit.Act(c, () =>
     {
         var desk = c.Desk;
+        string action = c.Str("action", "press");
+        if (action is not ("press" or "down" or "up")) throw new ToolError($"Unknown action \"{action}\". Use press, down or up.");
+        if (action == "up")
+        {
+            if (string.IsNullOrWhiteSpace(c.Str("keys"))) { desk.Input.Unlatch(null, null); return "released everything that was held"; }
+            desk.Input.Unlatch(c.Need("keys").Split([' ', ',', '+'], StringSplitOptions.RemoveEmptyEntries).SelectMany(KeyMap.ParseCombo).ToArray(), null);
+            return $"released {c.Str("keys")}";
+        }
         string keys = c.Need("keys");
         int repeat = Math.Clamp(c.Int("repeat", 1), 1, 100);
         int hold = Math.Clamp(c.Int("hold_ms", 0), 0, 10_000);
@@ -444,18 +496,21 @@ internal static class Actions
         var combos = keys.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (combos.Length == 0) throw new ToolError("keys is empty. Example: \"ctrl+s\".");
         var parsed = new List<ushort[]>();
+        // Keys already held count as part of every chord, so a refused or closing shortcut cannot be built in pieces.
+        var latched = desk.Input.LatchedKeys;
+        string Effective(ushort[] vks) => Canon(action == "down" ? [.. latched, .. parsed.SelectMany(p => p), .. vks] : [.. latched, .. vks]);
         var denied = desk.Cfg.Keys.Deny.Append(desk.Cfg.Guard.KillSwitch).Select(k => { try { return KeyMap.Canonical(k); } catch { return ""; } }).ToHashSet();
         foreach (var combo in combos)
         {
             var vks = KeyMap.ParseCombo(combo);
-            if (denied.Contains(KeyMap.Canonical(combo)))
+            if (denied.Contains(KeyMap.Canonical(combo)) || denied.Contains(Effective(vks)))
                 throw ToolError.Refused($"Refused by policy: the key combination \"{combo}\" is reserved for the human. Do not look for another way to trigger it.");
             parsed.Add(vks);
         }
         // Keys that close a window or a tab need the person's approval when the window is theirs — asked before anything
         // else happens to it (focusing included), so the answer never depends on whether the window could be raised.
         var closers = new HashSet<string> { KeyMap.Canonical("alt+f4"), KeyMap.Canonical("ctrl+w"), KeyMap.Canonical("ctrl+shift+w"), KeyMap.Canonical("ctrl+f4") };
-        string? closer = combos.FirstOrDefault(k => { try { return closers.Contains(KeyMap.Canonical(k)); } catch (ToolError) { return false; } });
+        string? closer = combos.FirstOrDefault(k => { try { return closers.Contains(Canon([.. latched, .. KeyMap.ParseCombo(k)])); } catch (ToolError) { return false; } });
         string closing = $"press {closer} (it closes a window or a tab) in";
         WinInfo? target = c.Has("window") ? Kit.CheckedWindow(c) : null;
         if (target != null) Kit.ObserveTarget(c, target.Hwnd);
@@ -466,6 +521,11 @@ internal static class Actions
         if (fg != null) { desk.Cfg.CheckApp(fg.Process, fg.Title); desk.RequireInputAllowed(fg); Kit.ConfirmApp(c, fg.Hwnd, $"press {keys}"); }
         if (closer != null && fg != null && fg.Hwnd != target?.Hwnd) Kit.GuardForeign(c, fg, closing);
         desk.Guard.Overlay?.Keys(string.Join(' ', combos));
+        if (action == "down")
+        {
+            desk.Input.Latch(parsed.SelectMany(p => p).Distinct().ToArray(), null, Math.Clamp(c.Int("timeout_ms", 10_000), 500, 60_000));
+            return $"holding {string.Join(' ', combos)} down (release with key action=up)";
+        }
         for (int i = 0; i < repeat; i++)
             for (int j = 0; j < parsed.Count; j++)
             {
@@ -476,6 +536,8 @@ internal static class Actions
             }
         return $"pressed {string.Join(' ', combos)}{(repeat > 1 ? $" x{repeat}" : "")}{(fg != null ? $" in {fg.Ref} {Txt.Q(fg.Title, 30)}" : "")}";
     });
+
+    private static string Canon(ushort[] vks) => KeyMap.CanonicalVks(vks);
 
     // ---- scroll ------------------------------------------------------------
 
@@ -604,12 +666,20 @@ internal static class Actions
     {
         var desk = c.Desk;
         string action = c.Need("action");
-        if (action is "text" or "info")
+        if (action is "text" or "info" or "selection")
         {
             var t = desk.Resolve(c.Need("target"), null, null, null, c.Str("window"), needPoint: false);
             var n = t.Node ?? throw new ToolError($"element(action={action}) needs an accessibility element (ref or name), not an OCR hit or a point.");
             var owner = desk.Wins.Info(n.Hwnd);
             desk.Cfg.CheckApp(owner.Process, owner.Title);
+            if (action == "selection")
+            {
+                var selected = Txt.Visible(desk.Uia.Selection(n, Math.Clamp(c.Int("max_chars", 8000), 100, 100_000)));
+                var rs = ToolResult.Of(selected.Length == 0 ? "nothing is selected\n" : $"selected text of {n.Describe(40, 0)}:\n{selected}\n");
+                var warning = desk.Guard.ScanForInjection(selected);
+                if (warning != null) rs.Text.Append(warning).Append('\n');
+                return rs;
+            }
             if (action == "text")
             {
                 int max = Math.Clamp(c.Int("max_chars", 8000), 100, 100_000);
@@ -656,8 +726,9 @@ internal static class Actions
                 case "select": desk.Uia.Select(n); return WithNote(t, $"selected {t.Desc}");
                 case "set_value": { string via = desk.Uia.SetValue(n, c.Need("value")); return WithNote(t, $"set {t.Desc} to {Txt.Q(c.Need("value"), 40)} ✓verified ({via})"); }
                 case "focus": desk.Uia.SetFocus(n); return WithNote(t, $"focused {t.Desc}");
+                case "select_text": desk.Uia.SelectText(n, c.Need("value")); return WithNote(t, $"selected {c.Need("value").Length} characters in {t.Desc}");
                 case "scroll_into_view": desk.Uia.ScrollIntoView(n); return WithNote(t, $"scrolled {t.Desc} into view");
-                default: throw new ToolError($"Unknown action \"{action}\". Use invoke, toggle, expand, collapse, select, set_value, focus, scroll_into_view, text or info.");
+                default: throw new ToolError($"Unknown action \"{action}\". Use invoke, toggle, expand, collapse, select, set_value, focus, scroll_into_view, select_text, selection, text or info.");
             }
         });
     }

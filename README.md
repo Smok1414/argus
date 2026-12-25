@@ -96,8 +96,9 @@ cd src/Argus; dotnet build -c Release                   # dev build
 | `find` | Locate elements by name/role; falls back to OCR. |
 | `wait` | Wait for element/window/text, stability, or `until: "change"`. |
 | `click` `type` `key` `scroll` `drag` | Input with `expect` assertions. Accepts refs (`e12`, `t3`), names, or screenshot pixels. |
-| `browser` | DevTools control for Chrome/Edge: page text, isolated refs (`d12`), background input, screenshots, uploads, downloads, diagnostics, `evaluate`. |
-| `element` | Direct accessibility API actions (invoke, toggle, select, set_value) on background windows. |
+| `browser` | DevTools control for Chrome/Edge: page text, isolated refs (`d12`), background input, screenshots, uploads, downloads, diagnostics, `evaluate`, `handoff` to the person. |
+| `element` | Direct accessibility API actions (invoke, toggle, select, set_value, select_text, selection) on background windows. |
+| `audio` | Record what the computer is playing to a WAV file (asks first). |
 | `window` | List, focus, close, minimize, maximize, move, resize (foreign windows ask first). |
 | `app` | Launch an app, file, or URL and wait until it accepts input. |
 | `identity` | Set this agent session's display name and colour on the island, panel, and tray. |

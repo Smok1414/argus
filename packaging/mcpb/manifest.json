@@ -34,6 +34,7 @@
     { "name": "file", "description": "Read, write and manage files." },
     { "name": "batch", "description": "Run a known sequence of calls in one round-trip." },
     { "name": "identity", "description": "Pick the name and colour the person sees for this agent." },
+    { "name": "audio", "description": "Record what the computer is playing to a WAV file (asks first)." },
     { "name": "status", "description": "Monitors, active window, safety mode and emergency-stop state." },
     { "name": "browser", "description": "Work with web pages through DevTools." },
     { "name": "table", "description": "Read rows and column headers of a table, grid or list." }

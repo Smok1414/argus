@@ -1279,7 +1279,7 @@ internal sealed class Overlay : IOverlay
                 ["wait"] = ("", "Waiting for the app"), ["click"] = ("Clicking “{0}”", "Clicking"), ["type"] = ("Typing into “{0}”", "Typing"),
                 ["key"] = ("", "Pressing keys"), ["scroll"] = ("Scrolling “{0}”", "Scrolling"), ["drag"] = ("Dragging “{0}”", "Dragging"),
                 ["element"] = ("Using “{0}”", "Using a control"), ["window"] = ("", "Arranging windows"), ["app"] = ("Opening {0}", "Opening an app"),
-                ["clipboard"] = ("", "Using the clipboard"), ["shell"] = ("", "Running a command"), ["file"] = ("", "Working with files"),
+                ["clipboard"] = ("", "Using the clipboard"), ["audio"] = ("", "Recording audio"), ["shell"] = ("", "Running a command"), ["file"] = ("", "Working with files"),
                 ["batch"] = ("", "Running several steps"), ["status"] = ("", "Checking status"), ["yield"] = ("", "Waiting until you are done"), ["browser"] = ("", "Working in the browser"),
             },
         };
@@ -1294,7 +1294,7 @@ internal sealed class Overlay : IOverlay
                 ["wait"] = ("", "Жду, пока приложение ответит"), ["click"] = ("Нажимаю «{0}»", "Нажимаю"), ["type"] = ("Печатаю в «{0}»", "Печатаю текст"),
                 ["key"] = ("", "Нажимаю клавиши"), ["scroll"] = ("Прокручиваю «{0}»", "Прокручиваю"), ["drag"] = ("Перетаскиваю «{0}»", "Перетаскиваю"),
                 ["element"] = ("Работаю с «{0}»", "Работаю с элементом"), ["window"] = ("", "Управляю окнами"), ["app"] = ("Открываю {0}", "Открываю приложение"),
-                ["clipboard"] = ("", "Работаю с буфером обмена"), ["shell"] = ("", "Выполняю команду"), ["file"] = ("", "Работаю с файлами"),
+                ["clipboard"] = ("", "Работаю с буфером обмена"), ["audio"] = ("", "Записываю звук"), ["shell"] = ("", "Выполняю команду"), ["file"] = ("", "Работаю с файлами"),
                 ["batch"] = ("", "Выполняю серию действий"), ["status"] = ("", "Проверяю состояние"), ["yield"] = ("", "Жду, пока вы закончите"), ["browser"] = ("", "Работаю в браузере"),
             },
         };
@@ -1309,7 +1309,7 @@ internal sealed class Overlay : IOverlay
                 ["wait"] = ("", "Чекаю на застосунок"), ["click"] = ("Натискаю «{0}»", "Натискаю"), ["type"] = ("Друкую в «{0}»", "Друкую текст"),
                 ["key"] = ("", "Натискаю клавіші"), ["scroll"] = ("Прокручую «{0}»", "Прокручую"), ["drag"] = ("Перетягую «{0}»", "Перетягую"),
                 ["element"] = ("Працюю з «{0}»", "Працюю з елементом"), ["window"] = ("", "Керую вікнами"), ["app"] = ("Відкриваю {0}", "Відкриваю застосунок"),
-                ["clipboard"] = ("", "Працюю з буфером обміну"), ["shell"] = ("", "Виконую команду"), ["file"] = ("", "Працюю з файлами"),
+                ["clipboard"] = ("", "Працюю з буфером обміну"), ["audio"] = ("", "Записую звук"), ["shell"] = ("", "Виконую команду"), ["file"] = ("", "Працюю з файлами"),
                 ["batch"] = ("", "Виконую серію дій"), ["status"] = ("", "Перевіряю стан"), ["yield"] = ("", "Чекаю, поки ви закінчите"), ["browser"] = ("", "Працюю в браузері"),
             },
         };

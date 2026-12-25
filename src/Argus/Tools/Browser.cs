@@ -29,15 +29,16 @@ internal static partial class BrowserTools
             "otherwise in the agent's own separate browser. Start with open (or tabs + tab=N to use one of the person's tabs); every action returns what changed. " +
             "Banking, payment, password-manager and account sites (browser.deny_sites) are off limits.",
             S.Obj(["action"],
-                ("action", S.Enum("open: start the browser / open url in a new tab (returns the page's elements); tabs; activate: bring the tab to the front; read: page text; elements: links, buttons, fields with ids; " +
+                ("action", S.Enum("open: start the browser / open url in a new tab (returns the page's elements); tabs; activate: bring the tab to the front; handoff: give the tab to the person for a step only they can do (sign-in, CAPTCHA, 2FA, payment) and wait until they confirm it is done; read: page text; elements: links, buttons, fields with ids; " +
                     "click / type / select on a target; hover, drag along a path, scroll, key (page-only keys); navigate, back, forward, reload; wait; screenshot; dialog: answer the page's alert/confirm/prompt; " +
                     "upload: attach local files to a file field or an Attach button (the person approves); downloads: what the browser downloaded and where; " +
                     "diagnostics: the page's JS errors, console errors and failed requests (mode=start first; afterwards every action reports new ones); evaluate: run JavaScript in the page's main world and return its JSON value (the person approves each script unless browser.evaluate allows it); close: close the tab.",
-                    "open", "tabs", "activate", "read", "elements", "click", "type", "select", "hover", "drag", "scroll", "key", "navigate", "back", "forward", "reload", "wait", "screenshot", "dialog", "upload", "downloads", "diagnostics", "evaluate", "close")),
+                    "open", "tabs", "activate", "handoff", "read", "elements", "click", "type", "select", "hover", "drag", "scroll", "key", "navigate", "back", "forward", "reload", "wait", "screenshot", "dialog", "upload", "downloads", "diagnostics", "evaluate", "close")),
                 ("mode", S.Enum("For diagnostics: start collecting on the tab, read what came in (default), or stop.", "start", "read", "stop")),
                 ("level", S.Enum("For diagnostics read: problems (errors and warnings, default) or all (console logs too).", "problems", "all")),
                 ("files", S.Str("For upload: full path of the file to attach; several: separate with |. Target may be omitted — every frame is searched for a file field; target=\"css:<selector>\" picks one in a frame.")),
                 ("url", S.Str("For open / navigate.")),
+                ("reason", S.Str("For handoff: what the person should do.")),
                 ("in", S.Enum("Which browser: auto (default) = the person's own browser when the extension is connected, else the agent's; yours = only the person's; agent = the agent's own separate browser.", "auto", "yours", "agent")),
                 ("accept", S.Bool("For dialog: true = OK / accept (default), false = Cancel / dismiss.")),
                 ("show", S.Bool("For open in the person's browser: bring the new tab to the front. Default: it opens in the background, in your tab group, so the person keeps working; your cursor is drawn on the page for when they look.")),
@@ -930,6 +931,16 @@ internal static partial class BrowserTools
             backend.Activate(info.Id);
             backend.CurrentTabId = info.Id;
             return ToolResult.Of($"OK brought tab {info.Seq} to the front: {Txt.Q(info.Title, 60)} {info.Url}\n");
+        }
+
+        if (action == "handoff")
+        {
+            var reason = c.Need("reason");
+            var (info, _) = backend.Tab(c.Str("tab"));
+            backend.Activate(info.Id);
+            backend.CurrentTabId = info.Id;
+            c.Confirm($"your turn in tab {Txt.Q(info.Title, 60)}: {Txt.Clip(reason.Replace('\n', ' '), 300)}\nDo it yourself, then accept. Decline to stop the agent's task.");
+            return ToolResult.Of($"OK the person says it is done in tab {info.Seq}. The page may have changed: read it before acting.\n");
         }
 
         if (action == "downloads")

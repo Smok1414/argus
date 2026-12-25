@@ -72,6 +72,23 @@ internal static class Clip
         }
         finally { Native.CloseClipboard(); }
     }
+    public static byte[]? GetImagePng() => Sta(() =>
+    {
+        if (!Clipboard.ContainsImage()) return null;
+        using var image = Clipboard.GetImage()!;
+        // Keep the reply small: nothing above 1600 px on the long side.
+        double scale = Math.Min(1.0, 1600.0 / Math.Max(image.Width, image.Height));
+        using var small = new Bitmap(image, Math.Max(1, (int)(image.Width * scale)), Math.Max(1, (int)(image.Height * scale)));
+        using var buffer = new MemoryStream();
+        small.Save(buffer, System.Drawing.Imaging.ImageFormat.Png);
+        return buffer.ToArray();
+    });
+    public static void SetImage(string path) => Sta(() =>
+    {
+        try { using var image = Image.FromFile(path); Clipboard.SetImage(image); }
+        catch (OutOfMemoryException) { throw new ToolError("That file is not a picture Windows can read."); }
+        return 0;
+    });
     public static void Clear() => Sta(() => { Clipboard.Clear(); return 0; });
     public static string Describe() => Sta(() =>
     {
@@ -114,10 +131,11 @@ internal static class SystemTools
             ReadOnly: false, Destructive: false, App));
 
         s.Register(new ToolDef("clipboard", "Clipboard",
-            "Read or write the clipboard text. Copy with key(\"ctrl+c\") then clipboard(get) to pull out large selections exactly.",
+            "Read or write the clipboard text or picture (get_image returns it; set_image copies an image file). Copy with key(\"ctrl+c\") then clipboard(get) to pull out large selections exactly.",
             S.Obj(["action"],
-                ("action", S.Enum("get or set.", "get", "set")),
-                ("text", S.Str("Text for set."))),
+                ("action", S.Enum("What to do.", "get", "set", "get_image", "set_image")),
+                ("text", S.Str("Text for set.")),
+                ("path", S.Str("Image file for set_image."))),
             ReadOnly: false, Destructive: false, Clipboard));
 
         s.Register(new ToolDef("shell", "Run a command",
@@ -488,7 +506,25 @@ internal static class SystemTools
             Clip.Set(text);
             return ToolResult.Of($"OK clipboard set ({text.Length} chars)");
         }
-        throw new ToolError($"Unknown action \"{action}\". Use get or set.");
+        if (action == "get_image")
+        {
+            var png = Clip.GetImagePng();
+            if (png == null) return ToolResult.Of($"clipboard holds {Clip.Describe()}, not a picture");
+            var r = ToolResult.Of("clipboard picture:");
+            r.Images.Add((png, "image/png"));
+            return r;
+        }
+        if (action == "set_image")
+        {
+            c.Desk.Cfg.RequireWritable("clipboard.set");
+            c.Desk.Guard.EnsureRunning();
+            var path = Path.GetFullPath(c.Need("path"));
+            c.Desk.Cfg.CheckPath(path, write: false);
+            if (!System.IO.File.Exists(path)) throw new ToolError("No such image file.");
+            Clip.SetImage(path);
+            return ToolResult.Of("OK clipboard holds the picture");
+        }
+        throw new ToolError($"Unknown action \"{action}\". Use get, set, get_image or set_image.");
     }
 
     // ---- shell -------------------------------------------------------------
