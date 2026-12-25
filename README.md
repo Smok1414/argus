@@ -11,7 +11,8 @@
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0f9f8c?labelColor=111110"></a>
 </p>
 
-<p align="center"><img src="docs/img/argus-demo.gif" alt="Argus in 45 seconds: the agent reads the UI as text, you hold the brakes" width="100%"></p>
+<p align="center"><a href="https://smok1414.github.io/argus/video/argus.mp4"><img src="docs/img/argus-demo.webp" alt="Argus in 47 seconds: the agent reads the screen as text, is told what changed, waits for you on risky steps, and stops on Esc Esc" width="100%"></a></p>
+<p align="center"><sub><a href="https://smok1414.github.io/argus/video/argus.mp4">Watch it with sound</a> (47 s)</sub></p>
 
 <p align="center"><img src="docs/img/cards.png" alt="6 to 36 times fewer tokens, one click to stop everything, your own Chrome" width="100%"></p>
 
