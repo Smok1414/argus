@@ -18,8 +18,8 @@ node tests/packaging.mjs
 
 ## Decisions only the maintainer can make
 
-- **A license.** The repository has no license file. winget requires `License`; npm and the MCP Registry expect one.
-  `stamp.mjs` refuses to run without `--license`.
+- **The license.** The repository is MIT-licensed (`LICENSE`), so pass `--license MIT`; `stamp.mjs` refuses to run
+  without it.
 - **Where releases live.** All URLs point to `https://github.com/<owner>/<repo>/releases/download/v<version>/…`. The
   MCP Registry accepts `.mcpb` packages only from GitHub or GitLab releases, and the URL must contain "mcp" (the
   `.mcpb` extension does) — [package types](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/package-types.mdx).
