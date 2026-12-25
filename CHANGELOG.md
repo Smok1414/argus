@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A scrolling container says how much of its content is in view ("view shows 12% of its content, scrolled 0% down"),
+  so rows a virtualized list has not rendered are not mistaken for absent.
+
 ## 1.0.1
 
 - **Fix:** an action whose result arrives late (a list that fills in after the click, a page showing "Loading…") is

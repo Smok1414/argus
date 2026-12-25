@@ -12,6 +12,9 @@ public sealed class UiNode
     public Rectangle Bounds;
     public bool Enabled = true, Focused, Offscreen, Password, Focusable, Selected, ReadOnly;
     public int Toggle = -1, Expand = -1;
+    /// <summary>For a vertically scrollable container: percent of its content in view, and how far down (-1 = unknown).</summary>
+    public double ViewShows = 100, ScrolledTo = -1;
+    public bool PartView => ViewShows is > 0 and < 99.5;
     public bool CanInvoke, CanValue, CanToggle, CanExpand, CanSelect, CanText, CanScroll, CanRange;
     public List<UiNode> Children = [];
     public UiNode? Parent;
@@ -52,6 +55,13 @@ public sealed class UiNode
             if (Value.Length > valueMax) sb.Append($"({Value.Length} chars)");
         }
         sb.Append(States());
+        // A virtualized list has no rows to count below the view: say how much of it this is.
+        if (PartView)
+        {
+            sb.Append(FormattableString.Invariant($" (view shows {Math.Max(1, ViewShows):0}% of its content"));
+            if (ScrolledTo >= 0) sb.Append(FormattableString.Invariant($", scrolled {ScrolledTo:0}% down"));
+            sb.Append(')');
+        }
         if (Accel.Length > 0) sb.Append(" {").Append(Txt.Clip(Accel, 16)).Append('}');
         return sb.ToString();
     }
@@ -130,7 +140,7 @@ public sealed class Uia
     [
         30000, 30001, 30003, 30005, 30006, 30008, 30009, 30010, 30011, 30012, 30019, 30022,
         30031, 30043, 30041, 30028, 30036, 30040, 30034, 30033,
-        30045, 30046, 30086, 30070, 30079,
+        30045, 30046, 30086, 30070, 30079, 30055, 30056, 30058,
     ];
 
     public Uia(int timeoutMs)
@@ -309,6 +319,7 @@ public sealed class Uia
         n.CanText = Get(el, 30040, false);
         n.CanScroll = Get(el, 30034, false);
         n.CanRange = Get(el, 30033, false);
+        if (n.CanScroll && Get(el, 30058, false)) { n.ViewShows = Get(el, 30056, 100.0); n.ScrolledTo = Get(el, 30055, -1.0); }
         if (n.CanValue) { n.Value = Get(el, 30045, ""); n.ReadOnly = Get(el, 30046, false); }
         if (n.CanToggle) n.Toggle = Get(el, 30086, 0);
         if (n.CanExpand) { int e = Get(el, 30070, 3); n.Expand = e is 0 or 1 ? e : -1; }
@@ -442,7 +453,9 @@ public sealed class Uia
         // A structural container with nothing inside is not worth a line.
         if (s == Show.Line && kids == 0 && !n.Interactive && !n.Focused && Roles.IsStructural(n.Role) && n.Role != Roles.Document) s = Show.Elide;
         // An unnamed wrapper around a single thing: show the thing.
-        if (s == Show.Line && kids <= 1 && n.Name.Length == 0 && Roles.IsStructural(n.Role) && !n.Focused && n.Role != Roles.Document) s = Show.Elide;
+        if (s == Show.Line && kids <= 1 && n.Name.Length == 0 && Roles.IsStructural(n.Role) && !n.Focused && !n.PartView && n.Role != Roles.Document) s = Show.Elide;
+        // An unnamed scrolling container still gets its line when only part of it is in view.
+        if (s == Show.Elide && kids > 0 && n.PartView && (Roles.IsStructural(n.Role) || n.Role is Roles.Pane or Roles.Custom)) s = Show.Line;
         // A text node that wraps real controls is a layout artefact (common on the web): show the controls.
         if (s == Show.Line && kids > 0 && n.Role == Roles.Text && !n.Interactive && !n.Focused) s = Show.Elide;
         memo[n] = s;
