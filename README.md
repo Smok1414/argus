@@ -86,6 +86,17 @@ powershell -ExecutionPolicy Bypass -File release.ps1   # → release\argus-<vers
 cd src/Argus; dotnet build -c Release                   # dev build
 ```
 
+## New
+
+Unreleased, not yet tested on a desktop. Details in [CHANGELOG.md](CHANGELOG.md).
+
+- Hold keys and mouse buttons between calls (`key action=down/up`, `click state=down/up`).
+- Relative mouse movement (`click button=none dx dy`).
+- Read and select text (`element selection` / `select_text`).
+- Pictures in the clipboard (`clipboard get_image` / `set_image`).
+- Record what the computer plays (`audio`).
+- Hand a browser tab to you for sign-in or CAPTCHA (`browser handoff`).
+
 ## Tools
 
 | Tool | What it is for |
