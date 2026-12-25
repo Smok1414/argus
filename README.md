@@ -9,9 +9,11 @@
 <img alt="Single exe" src="https://img.shields.io/badge/one%20exe-no%20admin-0f9f8c?labelColor=111110">
 <a href="https://smok1414.github.io/argus/"><img alt="Site" src="https://img.shields.io/badge/site-live-0f9f8c?labelColor=111110"></a>
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0f9f8c?labelColor=111110"></a>
+<a href="https://glama.ai/mcp/servers/Smok1414/argus"><img alt="Argus on Glama" src="https://glama.ai/mcp/servers/Smok1414/argus/badges/score.svg"></a>
 </p>
 
-<p align="center"><img src="docs/img/argus-demo.gif" alt="Argus in 45 seconds: the agent reads the UI as text, you hold the brakes" width="100%"></p>
+<p align="center"><a href="https://smok1414.github.io/argus/video/argus.mp4"><img src="docs/img/argus-demo.webp" alt="Argus in 47 seconds: the agent reads the screen as text, is told what changed, waits for you on risky steps, and stops on Esc Esc" width="100%"></a></p>
+<p align="center"><sub><a href="https://smok1414.github.io/argus/video/argus.mp4">Watch it with sound</a> (47 s)</sub></p>
 
 <p align="center"><img src="docs/img/cards.png" alt="6 to 36 times fewer tokens, one click to stop everything, your own Chrome" width="100%"></p>
 
@@ -148,6 +150,11 @@ With the extension connected, the agent works in **your** browser — background
 - **Yields to you**: move the mouse or type and Argus pauses instead of fighting you.
 - **Your windows stay yours**: closing/moving/resizing windows the agent didn't open asks you first.
 - **Local audit journal & HTML report**: run `argus report` to inspect every retained call in `%LOCALAPPDATA%\Argus\audit`.
+
+## Listed on
+
+- [Glama](https://glama.ai/mcp/servers/Smok1414/argus): score and repository checks. Argus needs a Windows desktop, so it runs on your PC, not in their online inspector.
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Smok1414/argus): `io.github.Smok1414/argus`
 
 ## Documentation
 

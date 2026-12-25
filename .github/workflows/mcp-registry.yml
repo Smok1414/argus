@@ -1,0 +1,33 @@
+# Lists the released version (server.json) in the official MCP Registry. Started by hand.
+name: Publish to MCP Registry
+on:
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # signs in to the registry as this repository, no secrets
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the bundle against its pinned SHA-256
+        run: |
+          set -euo pipefail
+          curl -fsSL -o bundle.mcpb "$(jq -r '.packages[0].identifier' server.json)"
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  bundle.mcpb" | sha256sum -c -
+          rm bundle.mcpb
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          a=mcp-publisher_linux_amd64.tar.gz
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION"
+          curl -fsSL -O "$base/$a" -O "$base/$a.sigstore.json"
+          cosign verify-blob --bundle "$a.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$a"
+          tar xzf "$a" mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

@@ -766,7 +766,7 @@ internal static class SystemTools
         var pre = observe == "none" ? null : desk.Capture(keepShot: true);
         var res = new ToolResult();
         int done = 0;
-        bool failed = false;
+        bool failed = false, awaitResult = false;
         var sw = Stopwatch.StartNew();
         foreach (var step in steps)
         {
@@ -784,6 +784,7 @@ internal static class SystemTools
             JsonElement args = step.TryGetProperty("args", out var a) && a.ValueKind == JsonValueKind.Object ? a : JsonDocument.Parse("{}").RootElement;
             var sub = new ToolCtx { Server = c.Server, Desk = desk, Tool = name, Args = args, Ct = c.Ct, InBatch = true, ConfirmImpl = c.ConfirmImpl };
             ToolResult r;
+            if (!tool.ReadOnly) awaitResult = Kit.AwaitsResult(sub);
             try { r = c.Server.Invoke(tool, sub); }
             catch (InputRequired) when (done > 0)
             {
@@ -815,9 +816,8 @@ internal static class SystemTools
         if (pre != null)
         {
             var (ms, stable) = desk.Settle(desk.Cfg.Settle.MaxMs, c.Ct);
-            var post = desk.Capture(keepShot: true);
-            try { res.Text.Append(desk.Delta(pre, post)); }
-            finally { pre.Shot?.Dispose(); post.Shot?.Dispose(); pre.Shot = null; post.Shot = null; }
+            var (delta, post) = desk.Observe(pre, () => desk.Capture(keepShot: true), noisy: false, awaitResult, desk.Cfg.Settle.MaxMs, c.Ct, severalSteps: done > 1);
+            res.Text.Append(delta);
             if (!stable) res.Text.Append($"(screen was still changing after {ms} ms)\n");
             Kit.AppendObservation(c, res, post, observe);
         }

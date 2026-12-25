@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Argus Late Results</title>
+<!-- Pages whose real answer comes after a first, smaller reaction. Used by tests/late-results.mjs. -->
+<h1>Late results</h1>
+<button id="list">Load list</button> <button id="status">Check status</button> <button id="twin">Add apple</button> <button id="fast">Load now</button>
+<label>Note <input id="note"></label>
+<p id="msg"></p><ul id="out"></ul><ul><li>Apple</li></ul><ul id="twins"></ul>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const rows = (w) => { $('out').innerHTML = [1, 2, 3, 4].map((n) => `<li>${w} row ${n}</li>`).join(''); };
+  $('list').onclick = () => { $('list').textContent = 'Loading…'; setTimeout(() => { $('list').textContent = 'Load list'; rows('Late'); }, 1200); };
+  $('status').onclick = () => { $('msg').textContent = 'Request sent'; setTimeout(() => rows('Status'), 600); };
+  $('twin').onclick = () => { $('twins').innerHTML += '<li>Apple</li>'; };
+  $('fast').onclick = () => rows('Fast');
+</script>
