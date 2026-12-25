@@ -8,7 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>argus</AssemblyName>
     <RootNamespace>Argus</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <TieredPGO>true</TieredPGO>

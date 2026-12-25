@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- **Fix:** an action whose result arrives late (a list that fills in after the click, a page showing "Loading…") is
+  now waited for and reported, instead of only the pressed control's own reaction. `expect` warns when what it was
+  asked to see was already true before the action.
+- UI Automation is created on first use, so a client can connect and list the tools without it.
+
 ## 1.0.0 — first public release
 
 - **New look: a black status island and a warm paper panel.** The status capsule in the bottom-right corner is now a

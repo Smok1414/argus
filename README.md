@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.png" alt="Argus: eyes and hands for your AI agent, on Windows" width="100%"></p>
 
 <p align="center">
-<a href="https://github.com/Smok1414/argus/releases/latest"><img alt="Download" src="https://img.shields.io/badge/Download-Argus%201.0-2dd4bf?style=for-the-badge&labelColor=111110"></a>
+<a href="https://github.com/Smok1414/argus/releases/latest"><img alt="Download" src="https://img.shields.io/badge/Download-Argus%201.0.1-2dd4bf?style=for-the-badge&labelColor=111110"></a>
 </p>
 <p align="center">
 <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0f9f8c?labelColor=111110">
@@ -41,7 +41,7 @@ OK click e31 checkbox "Subscribe to updates" at 412,517
 
 Requirements: Windows 10 1903+ or Windows 11 (x64). One self-contained `argus.exe` — no Python, Node, or admin rights.
 
-1. Download `argus-1.0.0-win-x64.zip` from the [latest release](https://github.com/Smok1414/argus/releases/latest) and unpack it anywhere.
+1. Download `argus-1.0.1-win-x64.zip` from the [latest release](https://github.com/Smok1414/argus/releases/latest) and unpack it anywhere.
 2. Double-click **`install.cmd`** (or run `powershell -ExecutionPolicy Bypass -File install.ps1`).
 
 The installer puts `argus.exe` in `%LOCALAPPDATA%\Programs\Argus`, prepends it to your user `PATH` (`-NoPath` skips it),
