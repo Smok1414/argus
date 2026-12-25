@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- A scrolling container says how much of its content is in view ("view shows 12% of its content, scrolled 0% down"),
+  so rows a virtualized list has not rendered are not mistaken for absent.
+
+## 1.0.1
+
+- **Fix:** an action whose result arrives late (a list that fills in after the click, a page showing "Loading…") is
+  now waited for and reported, instead of only the pressed control's own reaction. `expect` warns when what it was
+  asked to see was already true before the action.
+- UI Automation is created on first use, so a client can connect and list the tools without it.
+
+### Also
+
 Built, not yet tested on a desktop.
 
 - `key action=down|up` and `click state=down|up` keep keys and mouse buttons held between calls. They are released after
