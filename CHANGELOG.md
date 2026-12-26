@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Windows running as administrator can be driven after the user allows it: `window(action=allow_admin)` makes Windows
   show its UAC prompt, and a helper that only does input works for that session. `guard.admin_windows: "off"` forbids it.
@@ -9,18 +9,6 @@
   and `table` report it too ("1000 rows in total", `total_rows`).
 - `see` on a window that draws itself (a game, a canvas, a remote desktop) now reads its pixels with OCR in the same
   call, instead of only advising a second one. A menu bar or caption buttons alone no longer pass for its content.
-
-## 1.0.1
-
-- **Fix:** an action whose result arrives late (a list that fills in after the click, a page showing "Loading…") is
-  now waited for and reported, instead of only the pressed control's own reaction. `expect` warns when what it was
-  asked to see was already true before the action.
-- UI Automation is created on first use, so a client can connect and list the tools without it.
-
-### Also
-
-Built, not yet tested on a desktop.
-
 - `key action=down|up` and `click state=down|up` keep keys and mouse buttons held between calls. They are released after
   `timeout_ms` (default 10 s, at most 60 s), on any error and on stop. Held keys count in the reserved-shortcut checks.
 - `click button=none dx= dy=` moves the pointer relatively.
@@ -28,6 +16,13 @@ Built, not yet tested on a desktop.
 - `clipboard get_image` / `set_image` read and write pictures.
 - New tool `audio`: records what the computer plays (never the microphone) to a WAV file, after the person approves.
 - `browser action=handoff` gives a tab to the person (sign-in, CAPTCHA, 2FA) and waits until they confirm.
+
+## 1.0.1
+
+- **Fix:** an action whose result arrives late (a list that fills in after the click, a page showing "Loading…") is
+  now waited for and reported, instead of only the pressed control's own reaction. `expect` warns when what it was
+  asked to see was already true before the action.
+- UI Automation is created on first use, so a client can connect and list the tools without it.
 
 ## 1.0.0 — first public release
 

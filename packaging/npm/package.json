@@ -1,6 +1,6 @@
 {
   "name": "argus-windows-mcp",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Starts Argus, a computer-use MCP server for Windows: downloads the release argus.exe once, checks its pinned SHA-256, runs it.",
   "type": "module",
   "bin": {

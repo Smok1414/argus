@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "argus",
   "display_name": "Argus — computer use for Windows",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Eyes and hands on a Windows desktop: UI Automation text trees, a delta after every action, an emergency stop and human approvals.",
   "long_description": "Argus lets an agent see and operate Windows apps and web pages. It reads windows as exact text trees with refs instead of screenshots, reports what each action changed, and drives a browser through DevTools. The person keeps control: a kill switch (Ctrl+Alt+Shift+K) and Esc Esc stop every action, risky actions ask first, windows the agent did not open are protected, and everything is written to a local audit log. One self-contained argus.exe; no telemetry, and nothing listens on the network unless you start `argus --http`. The browser extension and its native host are set up separately with `argus --register-browser`.",
   "author": { "name": "Argus" },
@@ -34,10 +34,10 @@
     { "name": "file", "description": "Read, write and manage files." },
     { "name": "batch", "description": "Run a known sequence of calls in one round-trip." },
     { "name": "identity", "description": "Pick the name and colour the person sees for this agent." },
-    { "name": "audio", "description": "Record what the computer is playing to a WAV file (asks first)." },
     { "name": "status", "description": "Monitors, active window, safety mode and emergency-stop state." },
     { "name": "browser", "description": "Work with web pages through DevTools." },
-    { "name": "table", "description": "Read rows and column headers of a table, grid or list." }
+    { "name": "table", "description": "Read rows and column headers of a table, grid or list." },
+    { "name": "audio", "description": "Record what the computer is playing to a WAV file (asks first)." }
   ],
   "keywords": ["windows", "computer-use", "ui-automation", "desktop", "browser", "accessibility"],
   "compatibility": {
