@@ -25,6 +25,12 @@ internal static class Program
         // Started by Chrome / Edge as the extension's native-messaging host (first argument: the extension's origin).
         if (args.Length > 0 && (args[0].StartsWith("chrome-extension://", StringComparison.Ordinal) || args[0] == "--browser-bridge"))
             return NativeHost.Run(args);
+        // The elevated input helper (window action=allow_admin), started through the Windows UAC prompt.
+        if (args.Length > 0 && args[0] == AdminBroker.HelperArg)
+        {
+            Native.SetProcessDpiAwarenessContext(Native.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            return AdminHelper.Run(args[1..]);
+        }
 
         // No Console.InputEncoding here: setting it changes the input code page of the console Argus shares with the
         // terminal that started it, and the terminal keeps it after Argus exits. stdin is read as UTF-8 where it is read.

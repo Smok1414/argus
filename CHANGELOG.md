@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Windows running as administrator can be driven after the user allows it: `window(action=allow_admin)` makes Windows
+  show its UAC prompt, and a helper that only does input works for that session. `guard.admin_windows: "off"` forbids it.
 - A scrolling container says how much of its content is in view ("view shows 12% of its content, scrolled 0% down"),
   so rows a virtualized list has not rendered are not mistaken for absent.
 

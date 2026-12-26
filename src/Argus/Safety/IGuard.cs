@@ -41,6 +41,8 @@ public interface IGuard : IDisposable
     /// <summary>Tell the host that this session is doing something now (arms the Esc Esc quick stop).</summary>
     void NoteActivity();
     string? BeforeAction(CancellationToken ct, bool yieldToUser = true);
+    /// <summary>The person used the mouse or keyboard where the hooks of a normal process cannot see it (an administrator window).</summary>
+    void NotePhysicalInput(bool key, bool button, int travel);
     void RequestStop(string from);
     string? ScanForInjection(string screenText);
     void ToggleForTest();

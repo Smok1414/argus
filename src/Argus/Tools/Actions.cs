@@ -192,6 +192,11 @@ internal static class Actions
         var desk = c.Desk;
         var owner = desk.Wins.Info(n.Hwnd);
         desk.Cfg.CheckApp(owner.Process, owner.Title);
+        if (owner.Admin)
+        {
+            if (forced) desk.RequireInputAllowed(owner, accessibility: true);
+            return null;
+        }
         if (!n.Enabled)
         {
             // A disabled control: the mouse route behaves as it always did (the click lands, the app decides).
@@ -341,6 +346,7 @@ internal static class Actions
             Kit.ConfirmApp(c, t.Hwnd, $"set value of {t.Desc}");
             var info = desk.Wins.Info(t.Node.Hwnd);
             desk.Cfg.CheckApp(info.Process, info.Title);
+            desk.RequireInputAllowed(info, accessibility: true);
             desk.Uia.SetValue(t.Node, text);
             if (c.Bool("submit")) { desk.Uia.SetFocus(t.Node); Thread.Sleep(40); desk.Input.Chord([0x0D]); }
             return $"set value of {t.Desc} ({text.Length} chars)";
@@ -710,7 +716,7 @@ internal static class Actions
             var n = t.Node ?? throw new ToolError($"element(action={action}) needs an accessibility element (ref or name). For OCR hits and points use click.");
             var owner = desk.Wins.Info(n.Hwnd);
             desk.Cfg.CheckApp(owner.Process, owner.Title);
-            desk.RequireInputAllowed(owner);
+            desk.RequireInputAllowed(owner, accessibility: true);
             Kit.ConfirmApp(c, n.Hwnd, $"{action} {t.Desc}");
             if (action == "invoke" && LooksLikeClose(n)) Kit.GuardForeign(c, owner, "close (through its close button)");
             desk.Guard.Overlay?.Activity("element", t.Label);

@@ -165,6 +165,17 @@ internal sealed class GuardProxy : IGuard
         return waited ? $"(waited {sw.ElapsedMilliseconds} ms for the user to stop using mouse/keyboard)" : null;
     }
 
+    public void NotePhysicalInput(bool key, bool button, int travel)
+    {
+        if (_local != null) { ((IGuard)_local).NotePhysicalInput(key, button, travel); return; }
+        if (_shared is not { } shared) return;
+        long now = Environment.TickCount64;
+        shared.LastUserInputTick = now;
+        if (key) shared.KeyDown(now);
+        if (button) shared.Deliberate(now);
+        if (travel > 0) shared.AddTravel(travel);
+    }
+
     public void RequestStop(string from)
     {
         if (_local != null) { _local.RequestStop(from); return; }

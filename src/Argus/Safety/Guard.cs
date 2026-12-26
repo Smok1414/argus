@@ -46,6 +46,14 @@ public sealed class Guard : IGuard, IDisposable
         Volatile.Write(ref _lastUserInputTick, Environment.TickCount64 + 1);
         Volatile.Write(ref _lastTakeoverTick, Environment.TickCount64 + 1);
     }
+
+    void IGuard.NotePhysicalInput(bool key, bool button, int travel)
+    {
+        long now = Environment.TickCount64;
+        Volatile.Write(ref _lastUserInputTick, now);
+        if (key || button || Interlocked.Add(ref _physTravel, travel) >= Math.Max(1, _cfg.Guard.TakeoverMovePx)) Volatile.Write(ref _lastTakeoverTick, now);
+    }
+
     private uint _ksMods, _ksVk;
     private bool _killViaHook;
     private long _physDownTick;

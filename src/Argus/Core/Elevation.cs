@@ -47,6 +47,15 @@ public static class Elevation
         finally { Native.CloseHandle(token); }
     }
 
+    /// <summary>Does that process run as administrator? For the elevated helper, which may read every token.</summary>
+    internal static bool IsAdmin(uint pid)
+    {
+        var h = Native.OpenProcess(Native.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (h == IntPtr.Zero) return false;
+        try { return Level(h, out bool denied) is int lvl ? lvl >= HighIntegrity : denied; }
+        finally { Native.CloseHandle(h); }
+    }
+
     /// <summary>True when input from this server to that process would be blocked (it runs with higher privileges).</summary>
     public static bool AboveUs(uint pid)
     {

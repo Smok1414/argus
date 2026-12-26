@@ -105,9 +105,9 @@ internal static class SystemTools
     public static void Register(McpServer s)
     {
         s.Register(new ToolDef("window", "Manage windows",
-            "List, focus, close, minimize, maximize, restore, move or resize windows. links_preview plans a private table transfer to a supported argus-links/v1 target; links_apply applies an approved, fresh plan using conditional writes.",
+            "List, focus, close, minimize, maximize, restore, move or resize windows. allow_admin: only when the task needs a window marked \"admin: input blocked\" — Windows asks the person whether Argus may send input to such windows, for this session. links_preview plans a private table transfer to a supported argus-links/v1 target; links_apply applies an approved, fresh plan using conditional writes.",
             S.Obj(["action"],
-                ("action", S.Enum("What to do.", "list", "focus", "close", "minimize", "maximize", "restore", "move", "resize", "links_preview", "links_apply")),
+                ("action", S.Enum("What to do.", "list", "focus", "close", "minimize", "maximize", "restore", "move", "resize", "allow_admin", "links_preview", "links_apply")),
                 S.Window,
                 ("source", S.Obj(["in", "tab", "table", "key"], ("in", S.Enum("Browser source.", "agent", "yours")), ("tab", S.Str("Tab selector.")), ("table", S.Str("Table id.")), ("key", S.Str("Source key header.")))),
                 ("target", S.Obj(["window"], ("window", S.Str("Concrete window ref of a supported target.")))),
@@ -207,6 +207,7 @@ internal static class SystemTools
         }
         desk.Cfg.RequireWritable("window." + action);
         desk.Guard.BeforeAction(c.Ct);
+        if (action == "allow_admin") return AllowAdmin(c);
         var win = Kit.CheckedWindow(c);
         if (action != "focus") desk.RequireInputAllowed(win); // close/move/resize messages to an elevated window are dropped too
         if (action is "close" or "minimize" or "move" or "resize") Kit.GuardForeign(c, win, action);
@@ -228,7 +229,7 @@ internal static class SystemTools
             case "close":
             {
                 var before = desk.Wins.List();
-                Native.PostMessageW(win.Hwnd, Native.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+                if (!AdminBroker.TryWindow("close", win.Hwnd)) Native.PostMessageW(win.Hwnd, Native.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
                 var sw = Stopwatch.StartNew();
                 while (sw.ElapsedMilliseconds < 2500 && Native.IsWindow(win.Hwnd) && Native.IsWindowVisible(win.Hwnd))
                 {
@@ -249,18 +250,18 @@ internal static class SystemTools
                 }
                 return res;
             }
-            case "minimize": Native.ShowWindow(win.Hwnd, Native.SW_MINIMIZE); break;
-            case "maximize": Native.ShowWindow(win.Hwnd, Native.SW_MAXIMIZE); break;
-            case "restore": Native.ShowWindow(win.Hwnd, Native.SW_RESTORE); break;
+            case "minimize": Show(win.Hwnd, Native.SW_MINIMIZE); break;
+            case "maximize": Show(win.Hwnd, Native.SW_MAXIMIZE); break;
+            case "restore": Show(win.Hwnd, Native.SW_RESTORE); break;
             case "move":
             case "resize":
             {
-                if (win.Maximized || win.Minimized) { Native.ShowWindow(win.Hwnd, Native.SW_RESTORE); Thread.Sleep(150); }
+                if (win.Maximized || win.Minimized) { Show(win.Hwnd, Native.SW_RESTORE); Thread.Sleep(150); }
                 Native.GetWindowRect(win.Hwnd, out var rc);
                 int x = c.Int("x", rc.Left), y = c.Int("y", rc.Top);
                 int w = c.Int("width", rc.Right - rc.Left), h = c.Int("height", rc.Bottom - rc.Top);
                 if (w < 120 || h < 60) throw new ToolError("width/height too small (minimum 120x60).");
-                Native.SetWindowPos(win.Hwnd, IntPtr.Zero, x, y, w, h, Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+                if (!AdminBroker.TryWindow("place", win.Hwnd, x, y, w, h)) Native.SetWindowPos(win.Hwnd, IntPtr.Zero, x, y, w, h, Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
                 break;
             }
             default: throw new ToolError($"Unknown action \"{action}\". Use list, focus, close, minimize, maximize, restore, move or resize.");
@@ -268,6 +269,29 @@ internal static class SystemTools
         Thread.Sleep(200);
         res.Text.Append("OK ").Append(action).Append(": ").Append(desk.Wins.Info(win.Hwnd).Describe()).Append('\n');
         return res;
+    }
+
+    private static void Show(IntPtr hwnd, int how) { if (!AdminBroker.TryWindow("show", hwnd, how)) Native.ShowWindow(hwnd, how); }
+
+    /// <summary>Let the person decide, in Windows' own prompt, whether this session may send input to administrator windows.</summary>
+    private static ToolResult AllowAdmin(ToolCtx c)
+    {
+        var desk = c.Desk;
+        if (Elevation.WeAreElevated) return ToolResult.Of("OK Argus already runs as administrator: such windows can be driven.\n");
+        if (AdminBroker.Active) return ToolResult.Of("OK already allowed for this session.\n");
+        if (desk.Cfg.Guard.AdminWindows.Equals("off", StringComparison.OrdinalIgnoreCase))
+            throw new ToolError("The user's configuration keeps Argus away from windows running as administrator (guard.admin_windows is off). Ask them to do this step.");
+        // The prompt may stay open for minutes: other sessions can work meanwhile.
+        bool held = c.HoldsInputLock;
+        if (held) InputLock.Release();
+        desk.Guard.Overlay?.Waiting("Windows asks whether Argus may control administrator windows. If you do not see the question, look for a flashing shield on the taskbar.");
+        try { AdminBroker.Start(desk.Guard, desk.Cfg.Guard.QuickStop.Trim().Equals("esc esc", StringComparison.OrdinalIgnoreCase), c.Ct); }
+        finally
+        {
+            desk.Guard.Overlay?.Waiting(null);
+            if (held) InputLock.Acquire(c.Server.ClientName, c.Tool, desk.Cfg.Guard.InputLockWaitMs, c.Ct, () => desk.Guard.Halted);
+        }
+        return ToolResult.Of("OK the user allowed input to windows running as administrator, for this session. Use click, type, key, scroll and drag there. Their UI tree is often empty: read them with screenshot or see(mode=ocr). element actions do not reach them.\n");
     }
 
     // ---- app ---------------------------------------------------------------
@@ -854,6 +878,7 @@ internal static class SystemTools
         sb.Append($"argus {McpServer.Version} — client {c.Server.ClientName}\n");
         sb.Append($"you: {Txt.Q(c.Desk.Identity.Name, 30)} in {c.Desk.Identity.ColorName} (identity changes it)\n");
         sb.Append($"mode: {(cfg.ReadOnlyMode ? "observe (read-only)" : "full control")}; config: {cfg.SourcePath}\n");
+        sb.Append("administrator windows: ").Append(Elevation.WeAreElevated || AdminBroker.Active ? "allowed" : cfg.Guard.AdminWindows.Equals("off", StringComparison.OrdinalIgnoreCase) ? "off (guard.admin_windows)" : "input blocked until the user allows it (window action=allow_admin)").Append('\n');
         sb.Append($"emergency stop: {(desk.Guard.Halted ? "HALTED — only the user can resume" : "armed")} ({cfg.Guard.KillSwitch}{(desk.Guard.HotkeyActive ? "" : ", NOT REGISTERED")}{(cfg.Guard.QuickStop.Equals("off", StringComparison.OrdinalIgnoreCase) ? "" : $"; quick stop: {cfg.Guard.QuickStop}")})");
         sb.Append($"; yields to user input: {(cfg.Guard.YieldToUser && desk.Guard.HooksActive ? "yes" : "no")}\n");
         sb.Append($"policy: apps deny [{string.Join(", ", cfg.Apps.Deny)}], allow [{string.Join(", ", cfg.Apps.Allow)}]; shell {(cfg.Shell.Enabled ? "on" : "off")}; files {(cfg.Files.Enabled ? "on" : "off")}; reserved keys [{string.Join(", ", cfg.Keys.Deny)}]\n");

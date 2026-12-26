@@ -141,6 +141,11 @@ public sealed class Config
         /// </summary>
         public string ForeignWindows { get; set; } = "confirm";
         /// <summary>
+        /// Windows that run as administrator: "ask" — the agent may ask for them, and Windows shows its own UAC prompt
+        /// (once per session); "off" — it may not even ask.
+        /// </summary>
+        public string AdminWindows { get; set; } = "ask";
+        /// <summary>
         /// Give the person their window back: "agent_windows" — when an agent action took the foreground from one of the
         /// person's windows and left a window the agent opened in front, the focus returns to the person's window once
         /// no tool call has run for return_focus_idle_ms and nobody touched the mouse or keyboard since; "off" — never.

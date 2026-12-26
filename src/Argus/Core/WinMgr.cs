@@ -14,7 +14,7 @@ public sealed record WinInfo(IntPtr Hwnd, string Ref, string Title, string Class
         if (Maximized) state.Add("maximized");
         if (Dialog) state.Add("dialog");
         if (Hung) state.Add("NOT RESPONDING");
-        if (Admin) state.Add("admin: input blocked");
+        if (Admin) state.Add(Safety.AdminBroker.Active ? "admin" : "admin: input blocked");
         var s = $"{Ref} {Txt.Q(Title, 70)} {Process}";
         if (!Minimized) s += $" {Bounds.Width}x{Bounds.Height}@{Bounds.X},{Bounds.Y}";
         if (state.Count > 0) s += " [" + string.Join(" ", state) + "]";
@@ -186,6 +186,7 @@ public sealed class WinMgr
     public bool Focus(IntPtr hwnd, InputDriver input)
     {
         if (!IsWindow(hwnd)) throw new ToolError("That window no longer exists.");
+        if (Safety.AdminBroker.TryWindow("focus", hwnd)) return true;
         if (IsIconic(hwnd)) { ShowWindow(hwnd, SW_RESTORE); Thread.Sleep(120); }
         if (FocusWithoutInput(hwnd)) return true;
 

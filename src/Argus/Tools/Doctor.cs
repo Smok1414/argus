@@ -386,7 +386,7 @@ internal static class Doctor
         c.Data = new JsonObject { ["elevated"] = elevated };
         c.Finding = elevated
             ? "elevated (administrator): can drive elevated windows too"
-            : "normal user rights · windows running as administrator cannot be driven from here (Windows blocks it)";
+            : "normal user rights · windows running as administrator can be driven only after you allow it in the Windows prompt (window action=allow_admin)";
     }
 
     // 4. OCR

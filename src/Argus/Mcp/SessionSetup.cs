@@ -92,6 +92,15 @@ internal static class SessionSetup
                 }
                 return ToolResult.Of(sb.ToString());
             }));
+        // Through the ordinary input path into the dry-run helper of the test suite; refused when that helper is not there.
+        server.Register(new ToolDef("__admin_probe", "", "", new JsonObject { ["type"] = "object" }, true, false,
+            c =>
+            {
+                if (!AdminBroker.StatsForTest().Contains("\"dry\":true")) throw new ToolError("no dry-run helper");
+                c.Desk.Input.KeyDown(0x87); // F24
+                if (!c.Bool("hold")) c.Desk.Input.KeyUp(0x87);
+                return ToolResult.Of(AdminBroker.StatsForTest());
+            }));
         server.Register(new ToolDef("__hold_input", "", "", new JsonObject { ["type"] = "object" }, false, false,
             c => { Thread.Sleep(c.Int("ms", 1000)); return ToolResult.Of("held the input"); })); // takes the cross-process input lock like any input tool
         server.Register(new ToolDef("__user_input_after", "", "", new JsonObject { ["type"] = "object" }, true, false,

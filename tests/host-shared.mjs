@@ -82,7 +82,7 @@ console.log('PASS session exits with its client');
 {
   const suffix = 'host-shared-nohooks';
   const exePath = path.resolve(exe);
-  const version = '1.0.0.0'; // the assembly version of Argus.csproj <Version>1.0.0</Version>
+  const version = /<Version>([\d.]+)</.exec(fs.readFileSync(new URL('../src/Argus/Argus.csproj', import.meta.url), 'utf8'))[1] + '.0'; // the assembly version
   const { createHash } = await import('node:crypto');
   const id = createHash('sha256').update(`${exePath.toLowerCase()}|${version}|${suffix}`, 'utf8').digest('hex').slice(0, 8).toUpperCase();
   const pipeName = `argus-host-v1-${id}`;

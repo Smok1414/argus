@@ -930,11 +930,22 @@ public sealed class Desk
         return t;
     }
 
-    /// <summary>Refuse input to a window that runs as administrator: Windows would drop it silently.</summary>
-    public void RequireInputAllowed(WinInfo w)
+    /// <summary>
+    /// Refuse input to a window that runs as administrator, which Windows would drop silently — unless the person allowed
+    /// the administrator helper. Accessibility actions never go through the helper.
+    /// </summary>
+    public void RequireInputAllowed(WinInfo w, bool accessibility = false)
     {
-        if (w.Admin)
-            throw new ToolError($"{w.Ref} {Txt.Q(w.Title, 40)} ({w.Process}) runs as administrator. Windows silently drops clicks and keys sent to it by a normal-privilege program, so nothing was sent. Ask the user to do this step — or, if they want the agent to control elevated apps, to start the MCP client as administrator.");
+        if (!w.Admin) return;
+        string who = $"{w.Ref} {Txt.Q(w.Title, 40)} ({w.Process}) runs as administrator.";
+        if (AdminBroker.Active)
+        {
+            if (accessibility) throw new ToolError($"{who} Accessibility actions do not reach such windows. Use click, type and key instead.");
+            return;
+        }
+        throw new ToolError(Cfg.Guard.AdminWindows.Equals("off", StringComparison.OrdinalIgnoreCase)
+            ? $"{who} Windows silently drops clicks and keys sent to it by a normal-privilege program, so nothing was sent. Ask the user to do this step (guard.admin_windows is off)."
+            : $"{who} Windows silently drops clicks and keys sent to it by a normal-privilege program, so nothing was sent. If the task needs this window, call window(action=allow_admin): Windows asks the user for permission, once per session. Then repeat the step.");
     }
 
     /// <summary>Make sure a click at the target's point will land on the target's window; raise it if covered.</summary>

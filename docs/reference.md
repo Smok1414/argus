@@ -160,7 +160,7 @@ Do not use the machine while it runs — the server will (correctly) refuse to f
 | The agent gets `HALTED` | Someone pressed Esc twice, Ctrl+Alt+Shift+K or Stop. Resume with Ctrl+Alt+Shift+K or a mouse click on **Resume**. The agent cannot resume itself. |
 | "The user is actively using the mouse/keyboard" | Argus waits for you to stop typing or moving the mouse before it acts. Take your hands off for a moment. |
 | "Stopped mid-action: the user moved the mouse" | You moved the mouse (more than a bump) or pressed a key while the agent acted. That is a pause, not a stop; it continues when you are idle. Raise `guard.takeover_move_px` if this happens by accident. |
-| Clicks or keys do nothing in one app | If the window is marked `admin: input blocked`, it runs as administrator and Windows blocks input from normal programs. Run the MCP client as administrator to control it. |
+| Clicks or keys do nothing in one app | If the window is marked `admin: input blocked`, it runs as administrator and Windows blocks input from normal programs. The agent can ask for it with `window(action=allow_admin)`: Windows shows its own prompt, and your Yes lasts for that session. If no prompt appears, look for a flashing shield on the taskbar. |
 | Text arrives garbled in some app | Some editors mangle synthetic keystrokes. Use `type` with `method: "paste"` (exact) or `"unicode"`. |
 | Esc twice stops the agent when you did not mean to | Set `guard.quick_stop` to `"off"`; Ctrl+Alt+Shift+K and the Stop button remain. |
 | `browser` opens a separate window without my logins | The preferred browser extension is not installed or connected (`status` says which). Install it ([Browser extension](../README.md#browser-extension-your-own-chrome--edge)) to work in your own browser, or set `browser.extension_browser` to `"edge"` or `"auto"` if appropriate. Without a selected extension, the agent uses its own profile (`%LOCALAPPDATA%\Argus\browser-profile`); your everyday browser is never exposed over a debugging port. |
@@ -176,10 +176,15 @@ Do not use the machine while it runs — the server will (correctly) refuse to f
 ## Limits
 
 - Windows only. UI Automation, SendInput, DWM and Windows OCR have no portable equivalent worth pretending about.
-- **Windows running as administrator** (e.g. Task Manager) and the **secure desktop** (UAC prompts, lock screen) cannot
-  be driven from a normal process — Windows drops the input silently. Argus marks such windows `admin: input blocked`,
-  detects the secure desktop, and refuses with the reason instead of clicking into nothing. To control elevated apps,
-  start the MCP client as administrator.
+- **Windows running as administrator** (e.g. Task Manager) do not accept input from a normal process — Windows drops it
+  silently. Argus marks them `admin: input blocked` and refuses instead of clicking into nothing, until you allow it:
+  `window(action=allow_admin)` makes Windows show its UAC prompt. On Yes, a small helper with administrator rights sends
+  this session's mouse, keyboard and window commands. The shell, files and browser keep normal rights. Esc Esc and taking
+  over with the mouse work there too. The helper ends with the session or after 30 minutes without use.
+  An agent that can click in an administrator window can do whatever that window can, so allow it only for tasks that
+  need it; `guard.admin_windows: "off"` forbids asking. The accessibility tree of such windows is often empty: the agent
+  reads them with screenshots and OCR, and `element` actions do not reach them.
+- The **secure desktop** (UAC prompts, lock screen) cannot be driven at all. Argus detects it and says so.
 - Apps with no accessibility tree (games, some custom-drawn UIs) fall back to OCR and screenshots.
 - The shell deny/confirm patterns are a guard rail against accidents, not a sandbox: a determined command can get
   around a regular expression. Use `mode: observe` or `shell.enabled: false` where that matters.

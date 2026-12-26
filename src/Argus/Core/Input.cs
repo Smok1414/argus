@@ -158,6 +158,7 @@ public sealed class InputDriver
     private static void SendRaw(params INPUT[] inputs)
     {
         if (inputs.Length == 0) return;
+        if (Safety.AdminBroker.TrySend(inputs)) return;
         uint sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
         if (sent != inputs.Length)
             throw new ToolError($"Windows rejected the synthetic input (SendInput sent {sent}/{inputs.Length}, error {Marshal.GetLastWin32Error()}). This happens on the secure desktop (UAC prompt / lock screen) or when the target runs elevated; a human has to handle that window.");
@@ -364,7 +365,7 @@ public sealed class InputDriver
             // Keys already sent are still in the target's queue and are translated with whatever layout is active
             // when the app gets to them: let the queue drain before changing the layout under it.
             Thread.Sleep(90);
-            PostMessageW(focusHwnd, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
+            if (!Safety.AdminBroker.TryWindow("layout", focusHwnd, hkl.ToInt64())) PostMessageW(focusHwnd, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
             for (int t = 0; t < 150; t++)
             {
                 Thread.Sleep(10);
