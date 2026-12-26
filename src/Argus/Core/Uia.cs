@@ -15,6 +15,9 @@ public sealed class UiNode
     /// <summary>For a vertically scrollable container: percent of its content in view, and how far down (-1 = unknown).</summary>
     public double ViewShows = 100, ScrolledTo = -1;
     public bool PartView => ViewShows is > 0 and < 99.5;
+    /// <summary>Rows the control says it has, rendered or not (-1 = it does not say).</summary>
+    public int RowTotal = -1;
+    public bool HasUnseenRows => RowTotal > Children.Count(c => c.Role is Roles.DataItem or Roles.ListItem or Roles.TreeItem);
     public bool CanInvoke, CanValue, CanToggle, CanExpand, CanSelect, CanText, CanScroll, CanRange;
     public List<UiNode> Children = [];
     public UiNode? Parent;
@@ -60,8 +63,10 @@ public sealed class UiNode
         {
             sb.Append(FormattableString.Invariant($" (view shows {Math.Max(1, ViewShows):0}% of its content"));
             if (ScrolledTo >= 0) sb.Append(FormattableString.Invariant($", scrolled {ScrolledTo:0}% down"));
+            if (HasUnseenRows) sb.Append($", {RowTotal} rows in total");
             sb.Append(')');
         }
+        else if (HasUnseenRows && Role is Roles.List or Roles.DataGrid or Roles.Table) sb.Append($" ({RowTotal} rows in total)");
         if (Accel.Length > 0) sb.Append(" {").Append(Txt.Clip(Accel, 16)).Append('}');
         return sb.ToString();
     }
@@ -140,7 +145,7 @@ public sealed class Uia
     [
         30000, 30001, 30003, 30005, 30006, 30008, 30009, 30010, 30011, 30012, 30019, 30022,
         30031, 30043, 30041, 30028, 30036, 30040, 30034, 30033,
-        30045, 30046, 30086, 30070, 30079, 30055, 30056, 30058,
+        30045, 30046, 30086, 30070, 30079, 30055, 30056, 30058, 30030, 30062,
     ];
 
     public Uia(int timeoutMs)
@@ -320,6 +325,7 @@ public sealed class Uia
         n.CanScroll = Get(el, 30034, false);
         n.CanRange = Get(el, 30033, false);
         if (n.CanScroll && Get(el, 30058, false)) { n.ViewShows = Get(el, 30056, 100.0); n.ScrolledTo = Get(el, 30055, -1.0); }
+        if (Get(el, 30030, false)) n.RowTotal = Get(el, 30062, -1);
         if (n.CanValue) { n.Value = Get(el, 30045, ""); n.ReadOnly = Get(el, 30046, false); }
         if (n.CanToggle) n.Toggle = Get(el, 30086, 0);
         if (n.CanExpand) { int e = Get(el, 30070, 3); n.Expand = e is 0 or 1 ? e : -1; }

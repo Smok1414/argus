@@ -113,14 +113,7 @@ internal static class Observe
                 var lines = Ocr.Recognize(bmp, origin);
                 if (note != null) res.Text.Append(note).Append('\n');
                 if (lines.Count == 0) res.Text.Append("(OCR found no text)\n");
-                var all = new StringBuilder();
-                foreach (var l in lines.Take(c.Int("max_lines", 150)))
-                {
-                    res.Text.Append('t').Append(desk.AddOcrRef(l.Text, l.Box, win.Hwnd)).Append(' ').Append(Txt.Q(l.Text, 160)).Append('\n');
-                    all.Append(l.Text).Append('\n');
-                }
-                var warn = desk.Guard.ScanForInjection(all.ToString());
-                if (warn != null) res.Text.Append(warn).Append('\n');
+                AppendOcr(desk, res, win, lines, c.Int("max_lines", 150));
             }
             return res;
         }
@@ -149,17 +142,76 @@ internal static class Observe
 
         var opts = new RenderOptions { MaxLines = Math.Clamp(c.Int("max_lines", desk.Cfg.Tree.MaxLines), 5, 2000), IncludeText = c.Str("detail", "all") != "interactive" };
         if (scope != null) opts.SiblingCap = 400;
-        res.Text.Append(desk.RenderTrees(st, opts, scope));
+        bool blank = scope == null && !win.Minimized && (st.Trees.Count == 0 || DrawsItself(st.Trees[0], win));
+        var trees = desk.RenderTrees(st, opts, scope);
+        res.Text.Append(blank ? trees.Replace(Desk.EmptyTree, "") : trees);
         if (scope == null && st.Trees.Count > 0 && FindTextSurface(st.Trees[0], win) is { } ts && ts.Value.Length == 0)
         {
             desk.Uia.RefFor(ts);
             res.Text.Append($"hint: e{ts.Ref} is a text surface (terminal / document) — see(mode=\"text\") returns its content exactly\n");
         }
+        if (blank) ReadPixels(desk, res, win, opts.MaxLines);
         res.Text.Append(Kit.OtherWindows(desk, st.Windows, win.Hwnd));
         if (win.Foreground) desk.NoteActive(win);
         var w2 = desk.InjectionWarning(st);
         if (w2 != null) res.Text.Append(w2).Append('\n');
         return res;
+    }
+
+    private static void AppendOcr(Desk desk, ToolResult res, WinInfo win, List<OcrLine> lines, int max)
+    {
+        var all = new StringBuilder();
+        foreach (var l in lines.Take(max))
+        {
+            res.Text.Append('t').Append(desk.AddOcrRef(l.Text, l.Box, win.Hwnd)).Append(' ').Append(Txt.Q(l.Text, 160)).Append('\n');
+            all.Append(l.Text).Append('\n');
+        }
+        if (lines.Count > max) res.Text.Append($"… {lines.Count - max} more lines — see(mode=\"ocr\")\n");
+        var warn = desk.Guard.ScanForInjection(all.ToString());
+        if (warn != null) res.Text.Append(warn).Append('\n');
+    }
+
+    /// <summary>
+    /// True when the tree names nothing below the title bar: a game, a canvas, a remote desktop. The frame alone
+    /// (title, minimize, close) must not pass for the content of the window.
+    /// </summary>
+    private static bool DrawsItself(UiTree tree, WinInfo win)
+    {
+        int strip = TitleStrip(win);
+        bool Content(UiNode n)
+        {
+            if (n.Role is Roles.TitleBar or Roles.MenuBar or Roles.ScrollBar) return false;
+            if (n != tree.Root && n.Bounds.Bottom > strip && n.Bounds.Width > 0
+                && (n.Interactive || n.CanText || (n.Role is Roles.Text or Roles.Image && !string.IsNullOrWhiteSpace(n.Name)))) return true;
+            return n.Children.Any(Content);
+        }
+        return !tree.Partial && !Content(tree.Root);
+    }
+
+    private static int TitleStrip(WinInfo win) => win.Bounds.Top + Math.Min(48, win.Bounds.Height / 4);
+
+    /// <summary>What the pixels say, for a window whose tree says nothing. Never fails the call it is added to.</summary>
+    private static void ReadPixels(Desk desk, ToolResult res, WinInfo win, int max)
+    {
+        const string look = "take a screenshot to look at it";
+        try
+        {
+            var (bmp, origin, note) = GrabWindow(desk, win);
+            using (bmp)
+            {
+                // Partly covered: these pixels may belong to another window.
+                if (note != null) { res.Text.Append($"(nothing in this window is accessible and it is partly covered; window(action=focus), then see again or {look})\n"); return; }
+                // The title is already in the header, and the caption buttons read as stray letters.
+                var lines = Ocr.Recognize(bmp, origin).Where(l => l.Box.Bottom > TitleStrip(win)).ToList();
+                if (lines.Count == 0) { res.Text.Append($"(nothing in this window is accessible and OCR found no text; {look})\n"); return; }
+                res.Text.Append($"(nothing in this window is accessible: it draws itself. Read from its pixels with OCR, so characters may be wrong and icons are missing; click by t-ref, or {look})\n");
+                AppendOcr(desk, res, win, lines, max);
+            }
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            res.Text.Append($"(nothing in this window is accessible and its pixels could not be read: {e.Message} — {look})\n");
+        }
     }
 
     /// <summary>A large element that exposes its text through TextPattern: a terminal, a document, a code editor.</summary>

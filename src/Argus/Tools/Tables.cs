@@ -133,14 +133,18 @@ public static class Tables
             source = new { window = win.Ref, target = $"e{nodeRef}", role = node.RoleName, name = Clip(node.Name) },
             headers, rows,
             observed_rows = data.Rows.Count,
-            total_rows = (int?)null,
+            total_rows = node.RowTotal >= 0 ? node.RowTotal : (int?)null,
+            view_shows_percent = node.PartView ? Math.Max(1, (int)Math.Round(node.ViewShows)) : (int?)null,
+            scrolled_percent = node.PartView && node.ScrolledTo >= 0 ? (int)Math.Round(node.ScrolledTo) : (int?)null,
             next_cursor = nextCursor,
             incomplete = true,
             snapshot_partial = tree.Partial || data.Truncated,
             columns_truncated = columnsClipped,
             text_truncated = outputClipped || data.TextTruncated,
             status = data.Rows.Count == 0 ? "empty_or_unsupported" : "observed_rows_only",
-            note = "Only currently exposed UIA nodes are included; offscreen or virtualized rows may be absent. Total row count is unknown." +
+            note = "Only currently exposed UIA nodes are included; offscreen or virtualized rows may be absent. " +
+                (node.RowTotal >= 0 ? "total_rows is what the control itself reports." : "Total row count is unknown.") +
+                (node.PartView || node.HasUnseenRows ? " There is more than these rows: scroll the control and read again." : "") +
                 (!stable ? " Snapshot or extraction was incomplete; pagination is unavailable." : "") +
                 (columnsClipped ? " Some columns were omitted." : ""),
             warning

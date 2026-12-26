@@ -361,6 +361,8 @@ public sealed class Desk
 
     public string RenderWindowHeader(WinInfo w) => "window " + w.Describe();
 
+    public const string EmptyTree = "(the accessibility tree is empty — this surface is probably custom-drawn; use screenshot or see(mode=\"ocr\"))\n";
+
     public string RenderTrees(DeskState st, RenderOptions o, UiNode? scope = null)
     {
         var sb = new StringBuilder(4096);
@@ -391,7 +393,7 @@ public sealed class Desk
                 text = Uia.Render(root, opts, out hidden);
                 sb.Append(text);
             }
-            if (text.Length == 0 && first) sb.Append("(the accessibility tree is empty — this surface is probably custom-drawn; use screenshot or see(mode=\"ocr\"))\n");
+            if (text.Length == 0 && first) sb.Append(EmptyTree);
             if (hidden > 0) sb.Append($"… {hidden} more lines not shown — narrow with see(scope=\"eN\"), find(query), or raise max_lines\n");
             if (tree.Partial) sb.Append("… tree truncated (very large UI)\n");
             budget -= text.AsSpan().Count('\n');
