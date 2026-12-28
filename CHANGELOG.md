@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Less waiting: the pause that shows the target before a click is halved, and nearly gone inside a `batch`; a scroll,
+  drag or plain typing that changes nothing is reported after 0.25 s instead of 0.7 s. Presses and shortcuts still get
+  the full 0.7 s, so late results are not missed.
+
 ## 1.1.0
 
 - Windows running as administrator can be driven after the user allows it: `window(action=allow_admin)` makes Windows

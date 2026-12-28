@@ -119,7 +119,7 @@ internal static class Kit
         c.Before = target;
         var (delta, post) = desk.Observe(target,
             () => desk.Capture(keepShot: true, observationHwnd: c.ObservationHwnd, previousWindows: winsBefore, previousTarget: target.Fg),
-            noisy, AwaitsResult(c), settleMax, c.Ct, c.ObservationHwnd);
+            noisy, AwaitsResult(c), settleMax, c.Ct, c.ObservationHwnd, lateMs: LateMs(c));
         long tPost = clock.ElapsedMilliseconds;
         // The delta compares coarse samples: a thin stroke on a canvas can vanish in them. The action's own close look wins.
         if (c.PixelEffect != null && (delta.Contains("NOTHING CHANGED", StringComparison.Ordinal) || delta.Contains("pixels unavailable for comparison", StringComparison.Ordinal)))
@@ -141,6 +141,13 @@ internal static class Kit
         "key" => c.Str("keys") is { } keys && (keys.Contains("enter", StringComparison.OrdinalIgnoreCase) || keys.Contains("return", StringComparison.OrdinalIgnoreCase)),
         _ => false,
     };
+
+    /// <summary>
+    /// How long to watch for a change when nothing has shown yet. Anything that may open or load something (a press, a
+    /// shortcut, a hover) keeps the full time: "nothing changed" too early makes the agent do it twice.
+    /// </summary>
+    public static int LateMs(ToolCtx c) =>
+        c.Tool is "scroll" or "drag" || (c.Tool == "type" && !c.Bool("submit")) ? Desk.LateDirectMs : Desk.LateMs;
 
     public static void AppendObservation(ToolCtx c, ToolResult res, DeskState post, string observe)
     {

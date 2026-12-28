@@ -213,6 +213,14 @@ internal static class Actions
         return new UiaPlan(press.Value, owner);
     }
 
+    /// <summary>
+    /// Let the person see the target before the click. Inside a batch the clicks come as one known sequence, so a glimpse is enough.
+    /// </summary>
+    private static void AimLead(ToolCtx c)
+    {
+        if (c.Desk.Guard.Overlay is { AimLeadMs: > 0 and var ms }) Thread.Sleep(c.InBatch ? Math.Min(ms, 15) : ms);
+    }
+
     /// <summary>Carry out a click through accessibility: no mouse movement, no focus change, the window may stay in the background.</summary>
     private static string ClickThroughUia(ToolCtx c, Target t, UiaPlan plan)
     {
@@ -222,7 +230,7 @@ internal static class Actions
         // The person still sees where the agent acts.
         var ov = desk.Guard.Overlay;
         ov?.Aim(t.Point, t.Label);
-        if (ov is { AimLeadMs: > 0 }) Thread.Sleep(ov.AimLeadMs);
+        AimLead(c);
         string done;
         bool answered = true;
         try
@@ -308,14 +316,14 @@ internal static class Actions
         {
             foreach (var k in mods) { desk.Input.KeyDown(k); Thread.Sleep(8); }
             bool glided = false;
-            if (desk.Cfg.Overlay.GlideMouse && ov is { Animations: true })
+            if (!c.InBatch && desk.Cfg.Overlay.GlideMouse && ov is { Animations: true })
             {
                 // A visible, human-paced approach: the person watching sees where the agent is going.
                 var from = InputDriver.CursorPos();
                 double dist = Math.Sqrt(Math.Pow(from.X - t.Point.X, 2) + Math.Pow(from.Y - t.Point.Y, 2));
-                if (dist > 40) { desk.Input.GlideTo(t.Point.X, t.Point.Y, (int)Math.Clamp(dist / 4, 90, 220), c.Ct); glided = true; }
+                if (dist > 40) { desk.Input.GlideTo(t.Point.X, t.Point.Y, (int)Math.Clamp(dist / 8, 60, 120), c.Ct); glided = true; }
             }
-            if (!glided && ov is { AimLeadMs: > 0 }) Thread.Sleep(ov.AimLeadMs);
+            if (!glided) AimLead(c);
             if (hold > 0) desk.Input.Press(t.Point.X, t.Point.Y, button, hold, c.Ct);
             else desk.Input.Click(t.Point.X, t.Point.Y, button, count);
         }

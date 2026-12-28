@@ -105,7 +105,7 @@ internal sealed class Overlay : IOverlay
 
     public bool Animations { get; }
     /// <summary>How long an action should wait after <see cref="Aim"/> so the person sees the target before the click.</summary>
-    public int AimLeadMs => Animations ? 120 : 70; // reduced motion still gets a (static) look at the target
+    public int AimLeadMs => Animations ? 60 : 40; // reduced motion still gets a (static) look at the target
 
     public Overlay(Config.OverlayConfig cfg, string stopKey, string? quickStop, Func<Rectangle, bool> wasPhysicalClick, Action toggleHalt, Func<bool> hooksActive)
     {

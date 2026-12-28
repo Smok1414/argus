@@ -106,7 +106,7 @@ fires events forever (a clock) cannot hold every action to the maximum.
 
 Fast settling risks declaring "nothing changed" before a slow app reacts — and an agent told its click did nothing
 will click again (twice "Save"). So a "nothing changed" result first waits up to 0.7 s for a late reaction and only
-then is reported. Fast when things happen, patient when they seem not to.
+then is reported (0.25 s for scrolling, dragging and plain typing, which show at once or not at all). Fast when things happen, patient when they seem not to.
 
 ### 7d. The web through DevTools
 UI Automation sees a web page through the browser's accessibility layer: element names are good, page text is not

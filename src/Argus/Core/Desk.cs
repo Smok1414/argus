@@ -316,13 +316,16 @@ public sealed class Desk
     /// <summary>How long after the first look an action may still produce its result.</summary>
     public const int LateMs = 700;
 
+    /// <summary>The same for scrolling, dragging and plain typing: they show at once or not at all.</summary>
+    public const int LateDirectMs = 250;
+
     /// <summary>
     /// Look at the desktop after an action and say what changed. A press that so far only made the control itself react (a
-    /// highlight, a spinner), or nothing at all, is watched for up to <see cref="LateMs"/> more: a list that fills in half
+    /// highlight, a spinner), or nothing at all, is watched for up to <paramref name="lateMs"/> more: a list that fills in half
     /// a second later belongs in this answer. Everything else is reported at once. Disposes the screenshots.
     /// </summary>
     /// <param name="awaitResult">Whether a bare reaction is worth waiting on: true for a press, false for a scroll or a stroke.</param>
-    public (string delta, DeskState post) Observe(DeskState pre, Func<DeskState> capture, bool noisy, bool awaitResult, int settleMs, CancellationToken ct, IntPtr observationHwnd = default, bool severalSteps = false)
+    public (string delta, DeskState post) Observe(DeskState pre, Func<DeskState> capture, bool noisy, bool awaitResult, int settleMs, CancellationToken ct, IntPtr observationHwnd = default, bool severalSteps = false, int lateMs = LateMs)
     {
         DeskState? post = null;
         try
@@ -334,7 +337,7 @@ public sealed class Desk
             bool lastLook = false;
             while (!lastLook && (effect == Effect.None || (effect == Effect.Reaction && awaitResult)))
             {
-                int left = LateMs - (int)watch.ElapsedMilliseconds;
+                int left = lateMs - (int)watch.ElapsedMilliseconds;
                 if (left <= 0) lastLook = true;
                 // In a moving window pixels say nothing: read the tree again instead of watching them.
                 else if (noisy) ct.WaitHandle.WaitOne(Math.Min(left, 250));
