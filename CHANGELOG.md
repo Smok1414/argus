@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - Less waiting: the pause that shows the target before a click is halved, and nearly gone inside a `batch`; a scroll,
   drag or plain typing that changes nothing is reported after 0.25 s instead of 0.7 s. Presses and shortcuts still get

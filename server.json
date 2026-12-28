@@ -5,12 +5,12 @@
   "description": "Computer use for Windows: UI text trees, action deltas, an emergency stop, approvals.",
   "websiteUrl": "https://smok1414.github.io/argus/",
   "repository": { "url": "https://github.com/Smok1414/argus", "source": "github" },
-  "version": "1.1.0",
+  "version": "1.1.1",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/Smok1414/argus/releases/download/v1.1.0/argus-1.1.0-win-x64.mcpb",
-      "fileSha256": "8eee5bb28893b945db0dca23b4402954ea90d04e0dfbc48f0460efc3ea86756d",
+      "identifier": "https://github.com/Smok1414/argus/releases/download/v1.1.1/argus-1.1.1-win-x64.mcpb",
+      "fileSha256": "1d9874beba326cf678baf3a3d76a1f353b81dbbddd4facf8a3b972b9f9571746",
       "transport": { "type": "stdio" }
     }
   ]
